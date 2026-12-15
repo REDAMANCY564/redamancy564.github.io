@@ -187,7 +187,7 @@
  {
   "id": "cooked",
   "en": "cooked",
-  "zh": "熟煮"
+  "zh": "蒸煮味"
  },
  {
   "id": "cooling",
@@ -217,7 +217,7 @@
  {
   "id": "dairy",
   "en": "dairy",
-  "zh": "乳品"
+  "zh": "奶香"
  },
  {
   "id": "dry",
@@ -407,7 +407,7 @@
  {
   "id": "milky",
   "en": "milky",
-  "zh": "奶香"
+  "zh": "牛奶香"
  },
  {
   "id": "mint",
@@ -452,7 +452,7 @@
  {
   "id": "oily",
   "en": "oily",
-  "zh": "油样"
+  "zh": "油脂"
  },
  {
   "id": "onion",

@@ -25,7 +25,7 @@
  "regulations": {
   "gb2760": {
    "zh": "GB 2760-2024 表 B.1：婴幼儿配方食品（食品分类号 13.01）不得添加食品用香料、香精；脚注规定，使用范围涵盖 0~6 月龄婴幼儿配方食品的不得添加任何食用香料。",
-   "en": "GB 2760-2024 Table B.1: flavorings may not be added to infant formula foods (food category 13.01); its footnote states that no flavoring at all may be added to formula whose range covers infants aged 0 to 6 months.",
+   "en": "GB 2760-2024 Table B.1: infant formula must not contain added flavorings (food category 13.01); its footnote states that no flavoring at all may be added to formula whose range covers infants aged 0 to 6 months.",
    "verify": false
   },
   "gb10765_fortifier": {

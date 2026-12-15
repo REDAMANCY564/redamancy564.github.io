@@ -172,20 +172,23 @@
       close.setAttribute("aria-label", t("toc.close"));
       list.setAttribute("aria-label", t("toc.title"));
       list.replaceChildren(...[...toc.querySelectorAll("a")].map(a => a.cloneNode(true)));
-      const cur = current ? current.dataset.no + " " + current.textContent.trim() : "";
+      const cur = current ? (current.dataset.no ? current.dataset.no + " " : "") + current.textContent.trim() : "";
       btn.innerHTML = "<span>" + esc(t("toc.button")) + "</span>" + (cur ? '<span class="cur">' + esc(cur) + "</span>" : "");
       btn.setAttribute("aria-label", t("toc.button") + (cur ? ": " + cur : ""));
     }
     // the button shows once the contents list is above the screen; near the end it moves up so it never
     // covers the footer links
-    new IntersectionObserver(([e]) => { btn.hidden = e.isIntersecting || e.boundingClientRect.bottom >= 0; }).observe(toc);
+    // (on the case page the list itself is not shown on phones, case.css: there the button shows from the start)
+    new IntersectionObserver(([e]) => {
+      btn.hidden = toc.offsetParent !== null && (e.isIntersecting || e.boundingClientRect.bottom >= 0);
+    }).observe(toc);
     const footer = document.querySelector(".site-footer");
     // current section: the last heading whose top has passed the header
     let queued = false;
     function track() {
       queued = false;
       let h = null;
-      for (const x of heads) { if (x.getBoundingClientRect().top < 90 && x.offsetParent) h = x; else if (h) break; }
+      for (const x of heads) { if (x.getBoundingClientRect().top < 130 && x.offsetParent) h = x; else if (h) break; }
       if (h !== current) { current = h; render(); }
       const under = footer ? Math.max(0, innerHeight - footer.getBoundingClientRect().top) : 0;
       btn.style.bottom = under ? under + 16 + "px" : "";
@@ -194,7 +197,9 @@
 
     btn.addEventListener("click", () => {
       dlg.showModal();
-      const here = current && [...list.querySelectorAll("a")].find(a => a.dataset.no && current.dataset.no.startsWith(a.dataset.no));
+      const sec = current && current.closest("section[id]");
+      const here = current && [...list.querySelectorAll("a")].find(a => (current.dataset.no ? a.dataset.no && current.dataset.no.startsWith(a.dataset.no)
+        : sec && a.getAttribute("href") === "#" + sec.id));
       (here || list.querySelector("a") || close).focus();
     });
     close.addEventListener("click", () => dlg.close());

@@ -14,6 +14,14 @@
 .cs-table .cs-diff td { background: var(--warn-soft); }
 .cs-narrow { width: auto; min-width: 60%; }
 .table-wrap { margin: var(--sp-3) 0; }
+/* the three conclusions under the title, before the contents list */
+.case > .cs-concl { max-width: 860px; margin: 0 0 var(--sp-3); padding: 0 0 0 1.2em; }
+.cs-concl li { margin-bottom: 6px; }
+.cs-concl li:last-child { margin-bottom: 0; }
+/* step 9 gap tables: group rows; step 7 precursor table: the pathway column keeps a readable width */
+.cs-table .cs-grp td { font-weight: 600; background: var(--surface-2, transparent); }
+.cs-table .cs-way { min-width: 13em; }
+.cs-table .cs-ref { min-width: 12em; }
 .cs-fig { margin: var(--sp-3) 0; }
 .cs-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 4px; }
 .cs-fig figcaption { font-size: .875rem; color: var(--muted); margin-top: 6px; }
@@ -21,6 +29,8 @@
 .cs-src li { margin-bottom: 6px; overflow-wrap: anywhere; }
 .cs-br { display: none; }   /* line break used only on phones (see below) */
 @media (max-width: 600px) {
+  /* phones: the contents list is behind the floating "Contents" button (assets/projects.js) */
+  .case > .toc { display: none; }
   /* headers of number columns may wrap here (the site default keeps them on one line), so that the step 9
      table fits a 375 px phone without sideways scrolling */
   .case .table-wrap .cs-table th.num { white-space: normal; }

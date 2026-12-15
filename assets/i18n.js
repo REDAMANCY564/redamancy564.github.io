@@ -423,6 +423,10 @@
     { key: "term.oav", re: /(?<![A-Za-z])OAVs?(?![A-Za-z])/ },
     { key: "term.roav", re: /相对气味活性值|[Rr]elative odou?r activity values?|(?<![A-Za-z])ROAVs?(?![A-Za-z])/ },
     { key: "term.lms", re: /(?<![A-Za-z])LMS(?![A-Za-z])/ },
+    { key: "term.aeda", re: /(?<![A-Za-z])AEDA(?![A-Za-z])/ },
+    { key: "term.fd", re: /(?<![A-Za-z])FD(?![A-Za-z])/ },
+    { key: "term.strecker", re: /Strecker 降解|Strecker degradation/ },
+    { key: "term.share", re: /贡献占比|[Cc]ontribution shares?/ },
   ];
   const TERM_SKIP = "a,button,label,select,option,textarea,input,script,style,svg,code,h1,h2,h3,h4,nav,header,footer,dialog," +
     ".term,.ui-tip,[aria-hidden='true'],[data-snap],[hidden],.dir-list,.pub-list,.toc,.chart-box,.mono";
@@ -438,7 +442,7 @@
     let g = 0;
     for (let n; need.length && (n = walker.nextNode()); g++) {
       const s = n.nodeValue;
-      if (!/[A-Za-z相]/.test(s)) continue;
+      if (!/[A-Za-z相贡]/.test(s)) continue;
       let ok = null;   // whether this text may get a note (checked once, on the first match)
       for (let i = need.length - 1; i >= 0; i--) {
         const m = need[i].re.exec(s);

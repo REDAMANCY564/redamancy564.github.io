@@ -42,7 +42,7 @@
   // Everything an analysis needs (Excel reader, name list, odor data, example files) is fetched right after
   // the first screen is shown and before any file is chosen; once "ready" shows, the page works offline
   // and choosing or analysing a file makes no network request. Steps that need them wait for them.
-  let nameIndex = null, FL = null, AUTH = null;
+  let nameIndex = null, FL = null, AUTH = null, TERMS_ZH = {};
   const exampleFiles = {};
   const exampleStd = {};
   function loadScript(src) {
@@ -65,12 +65,14 @@
     getJson("data/names.json"),
     getJson("data/flavor.json"),
     getJson("data/thresholds-author.json"),
+    getJson("data/odor-terms-zh.json"),
     Promise.all(Object.entries(examples.examples).map(async ([id, ex]) => {
       exampleFiles[id] = new File([await getBytes("examples/" + ex.file)], ex.file);
       const std = examples.standards[id];
       exampleStd[id] = new File([await getBytes("examples/" + std)], std);
     })),
-  ])).then(([, namesJson, flavorJson, authorJson]) => {
+  ])).then(([, namesJson, flavorJson, authorJson, termsZh]) => {
+    TERMS_ZH = termsZh;
     nameIndex = GcmsNames.buildIndex(namesJson);
     FL = GcmsFlavor.buildIndex(flavorJson);
     const casToKb = new Map();
@@ -777,13 +779,13 @@
     en: { no: "No.", compound: "Compound", cas: "CAS", ref_rt: "Reference RT (min)", rt: "Measured RT (min)",
           rel_column: "Relative content (%, from the peak table)", rel_total: "Relative content (% of all peak area)",
           rel_targets: "Relative content (% of found targets, sum 100)", rank: "Rank", amount: "Amount (ug/kg)",
-          rel: "Relative content (%)", thr: "Odor threshold in water (mg/kg)", thr_src: "Threshold source",
+          rel: "Relative content (%)", thr: "Odor threshold in water (μg/kg)", thr_src: "Threshold source",
           desc: "Odor descriptors", desc_src: "Descriptor source", kb: "KB id", nd_value: "not detected",
           user: "user", std_file: "standard file", not_detected: "not_detected", no_threshold: "no_threshold", no_value: "no_value" },
     zh: { no: "序号", compound: "化合物", cas: "CAS", ref_rt: "参考保留时间 (min)", rt: "实测保留时间 (min)",
           rel_column: "相对含量 (%，取自峰表)", rel_total: "相对含量 (%，占全部峰面积)",
           rel_targets: "相对含量 (%，占找到的目标物质，合计 100)", rank: "排名", amount: "含量 (μg/kg)",
-          rel: "相对含量 (%)", thr: "气味阈值 (水中，mg/kg)", thr_src: "阈值来源",
+          rel: "相对含量 (%)", thr: "气味阈值 (水中，μg/kg)", thr_src: "阈值来源",
           desc: "气味描述", desc_src: "描述来源", kb: "KB id", nd_value: "未检出",
           user: "用户输入", std_file: "标准文件", not_detected: "未检出", no_threshold: "无阈值", no_value: "无数值" },
   };
@@ -814,6 +816,8 @@
   const tkey = t => (t.ident.kbId ? "kb:" + t.ident.kbId
     : t.ident.casNorm && t.ident.casStatus === "ok" ? "cas:" + t.ident.casNorm : "name:" + GcmsNames.normName(t.name || ""));
   const sig = (v, n) => (v == null ? "-" : v === 0 ? "0" : String(+v.toPrecision(n || 3)));
+  // thresholds are kept in mg/kg (standard file, storage, hand-off) and shown, edited and exported in μg/kg
+  const toUg = v => +(v * 1000).toPrecision(12);
   const fmtScore = v => (v == null ? "-" : v >= 100 ? String(Math.round(v)) : sig(v, 3));
   const concHeader = () => { const i = S.mapping.indexOf("conc"); return i >= 0 ? String(header()[i] || "") : null; };
 
@@ -865,9 +869,12 @@
     const d = GcmsFlavor.descriptors(FL, kbId, 3);
     if (d.src === "gnn") {
       const lab = id => I18N.pick(FL.labels.find(l => l.id === id));
-      return { d, text: d.labels.map(lab).join(", ") };
+      return { d, text: d.labels.map(lab).join(I18N.lang === "zh" ? "、" : ", ") };
     }
-    return { d, text: d.terms.join(", "), short: d.terms.length > 6 ? d.terms.slice(0, 6).join(", ") + ", ..." : null };
+    // the knowledge base has English terms; the Chinese page shows their Chinese names (two terms may share one)
+    const zh = I18N.lang === "zh", sep = zh ? "、" : ", ";
+    const terms = zh ? [...new Set(d.terms.map(x => TERMS_ZH[x] || x))] : d.terms;
+    return { d, text: terms.join(sep), short: terms.length > 6 ? terms.slice(0, 6).join(sep) + (zh ? "等" : ", ...") : null };
   }
 
   function renderFlavor() {
@@ -893,10 +900,10 @@
       .map(k => "<th>" + (k ? esc(I18N.t(k)) : "") + "</th>").join("") + "</tr></thead><tbody>";
     F.items.forEach(x => {
       const src = x.edited ? I18N.t("thr.src_user") : x.fromFile ? I18N.t("thr.src_file") : x.built ? builtText(x.built) : I18N.t("thr.src_none");
-      const range = !x.fromFile && !x.edited && x.built && x.built.range ? sig(x.built.range[0]) + " - " + sig(x.built.range[1]) : "";
+      const range = !x.fromFile && !x.edited && x.built && x.built.range ? sig(toUg(x.built.range[0])) + " - " + sig(toUg(x.built.range[1])) : "";
       th += '<tr class="' + (x.thr > 0 ? "" : "no-thr") + '"><td>' + esc(x.t.label) + curveLink(x.t) + "</td><td>" + esc(x.t.ident.casNorm || x.t.cas || "") +
         '</td><td><input type="number" class="thr-in' + (x.edited ? " edited" : "") + '" min="0" step="any" data-thr="' + esc(x.key) +
-        '" value="' + (x.thr > 0 ? x.thr : "") + '" aria-label="' + esc(I18N.t("thr.col.value") + ": " + x.t.label) + '"></td><td class="wrap">' +
+        '" value="' + (x.thr > 0 ? toUg(x.thr) : "") + '" aria-label="' + esc(I18N.t("thr.col.value") + ": " + x.t.label) + '"></td><td class="wrap">' +
         esc(src) + "</td><td>" + esc(range) + "</td><td>" +
         (x.edited && (x.built || x.t.thrFile != null) ? '<button type="button" class="linkbtn" data-thr-reset="' + esc(x.key) + '">' + esc(I18N.t("thr.reset")) + "</button>" : "") + "</td></tr>";
     });
@@ -918,7 +925,7 @@
       const chip = dt.d.src ? '<span class="m ' + (dt.d.src === "gnn" ? "warn" : "name") + '">' + esc(I18N.t("rank.src_" + dt.d.src)) + "</span> " : "";
       const scoreCell = c.status === "ok" ? "<b>" + esc(fmtScore(c.score)) + "</b>" : '<span class="muted">' + esc(I18N.t("rank." + c.status)) + "</span>";
       rh += '<tr class="' + (c.status === "no_threshold" ? "no-thr" : "") + '"><td>' + (c.status === "ok" ? ++rank : "") + "</td><td>" + esc(x.t.label) + curveLink(x.t) +
-        "</td><td>" + esc(shown == null ? "-" : sig(shown, 3)) + "</td><td>" + esc(x.thr > 0 ? sig(x.thr) : "-") + "</td><td>" + scoreCell +
+        "</td><td>" + esc(shown == null ? "-" : sig(shown, 3)) + "</td><td>" + esc(x.thr > 0 ? sig(toUg(x.thr)) : "-") + "</td><td>" + scoreCell +
         '</td><td class="wrap">' + chip + (dt.short ? '<span tabindex="0" data-tip title="' + esc(dt.text) + '">' + esc(dt.short) + "</span>"
           : dt.d.src ? esc(dt.text) : odorLink(I18N.t("rank.no_kb"))) + "</td></tr>";
     });
@@ -964,7 +971,7 @@
     const el = e.target.closest("[data-thr]");
     if (!el) return;
     const v = el.value.trim() === "" ? null : +el.value;
-    if (v != null && v > 0) THR[el.dataset.thr] = v; else delete THR[el.dataset.thr];
+    if (v != null && v > 0) THR[el.dataset.thr] = +(v / 1000).toPrecision(12); else delete THR[el.dataset.thr];
     saveThr();
     renderFlavor();
   });
@@ -993,7 +1000,7 @@
       const src = x.edited ? H.user : x.fromFile ? H.std_file : x.built ? (zh ? builtText(x.built).replace(/^，/, "") : builtTextEn(x.built)) : "";
       const dsrc = dt.d.src ? (zh ? I18N.t("rank.src_" + dt.d.src) : dt.d.src) : "";
       lines.push([c.status === "ok" ? String(++rank) : "", x.t.label, x.t.ident.casNorm || x.t.cas || "",
-        sig(F.mode === "oav" ? x.value : x.r.rel, 4), x.thr > 0 ? x.thr : "", src,
+        sig(F.mode === "oav" ? x.value : x.r.rel, 4), x.thr > 0 ? toUg(x.thr) : "", src,
         c.status === "ok" ? sig(c.score, 4) : H[c.status] || c.status, dt.text, dsrc, x.t.ident.kbId || ""].map(v => (typeof v === "number" ? String(v) : v)));
     });
     // targets of the standard file that were not found in this sample (flavor-improver reads them as not detected)

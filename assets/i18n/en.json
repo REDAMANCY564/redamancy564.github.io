@@ -1,7 +1,7 @@
 {
   "home.page_title": "Jingwei Cui",
   "home.case.kicker": "Case study",
-  "home.case.title": "Human milk → infant formula",
+  "home.case.title": "Flavor gap between human milk and infant formula",
   "home.case.desc": "A complete flavor analysis with these tools: from the original <span class=\"nobr\">GC-MS</span> report of a human milk sample to the flavor gaps between infant formula and human milk.",
   "home.projects": "Online Tools",
   "home.email": "Email",
@@ -207,5 +207,9 @@
   "home.msg_sent": "Sent",
   "term.oav": "OAV (odor activity value): the concentration of a compound divided by its odor threshold. A value above 1 is generally taken to mean that it contributes to the overall odor.",
   "term.roav": "ROAV (relative odor activity value): the compound with the highest OAV is set to 100 and the others are scaled in proportion, to compare the relative contributions of the compounds.",
-  "term.lms": "LMS (labeled magnitude scale): an intensity scale from 0 to 100 with positions marked by words such as “barely detectable”, “weak”, “moderate”, “strong” and “very strong”; the marks are not evenly spaced."
+  "term.lms": "LMS (labeled magnitude scale): an intensity scale from 0 to 100 with positions marked by words such as “barely detectable”, “weak”, “moderate”, “strong” and “very strong”; the marks are not evenly spaced.",
+  "term.aeda": "AEDA (aroma extract dilution analysis): an aroma extract is diluted step by step and sniffed at the outlet of a gas chromatograph until no odor is left, to compare how much each compound contributes to the odor.",
+  "term.fd": "FD (flavor dilution factor): the highest dilution at which a compound can still be smelled in AEDA. A higher value usually means a larger contribution to the odor.",
+  "term.strecker": "Strecker degradation: on heating, an amino acid reacts with an α-dicarbonyl compound (often from the Maillard reaction) and gives an aldehyde with one carbon less. Methionine gives methional, which breaks down and oxidizes further to sulfur compounds such as dimethyl disulfide and dimethyl trisulfide.",
+  "term.share": "Contribution share: the log₁₀ OAV (or ROAV) of one compound as a percentage of the sum over all compounds of the same sample; only compounds with an OAV (or ROAV) above 1 count."
 }
