@@ -51,13 +51,15 @@
 
     SITE.renderDirectory(document.getElementById("dir-list"), "");
 
-    document.getElementById("paper-list").innerHTML = (profile.papers || []).map(p =>
+    // newest year first (same year: the order of profile.json)
+    const papers = [...(profile.papers || [])].sort((a, b) => (+b.year || 0) - (+a.year || 0));
+    document.getElementById("paper-list").innerHTML = papers.map(p =>
       "<li>" + esc(p.title) + '<br><span class="venue"><i>' + esc(p.venue) + "</i>" + (p.year ? " " + esc(p.year) : "") +
         " · " + esc(t("home.first_author")) + SITE.doiLink(p) + "</span></li>"
     ).join("");
     // copy button after each DOI link (copies the DOI itself, without "doi:")
     document.querySelectorAll("#paper-list li").forEach((li, i) => {
-      const p = (profile.papers || [])[i], a = li.querySelector('a[href^="https://doi.org/"]');
+      const p = papers[i], a = li.querySelector('a[href^="https://doi.org/"]');
       if (p && p.doi && a) a.after(UI.copyButton({ text: p.doi, label: "copy.doi", select: a }));
     });
     document.getElementById("patent-list").innerHTML = (profile.patents || []).concat(profile.talks || []).map(p =>

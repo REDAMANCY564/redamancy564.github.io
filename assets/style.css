@@ -104,6 +104,17 @@ img, svg { max-width: 100%; }
   :lang(en) .site-nav .nav-long { display: none; }
   :lang(en) .site-nav .nav-short { display: inline; }
 }
+/* Larger phones: the language switch was cut off here too (Chinese up to 429 px, English up to 535 px) */
+@media (min-width: 401px) and (max-width: 440px) {
+  .site-header .container { gap: 10px; }
+  .site-nav { gap: 10px; font-size: .875rem; }
+}
+@media (min-width: 401px) and (max-width: 560px) {
+  :lang(en) .site-header .container { gap: 10px; }
+  :lang(en) .site-nav { gap: 10px; font-size: .875rem; }
+  :lang(en) .site-nav .nav-long { display: none; }
+  :lang(en) .site-nav .nav-short { display: inline; }
+}
 /* Narrowest phones (320-359 px): a 16 px page gutter; English pages still did not fit, so there the
    language switch shows only the language it switches to ("中"; the full meaning is in its aria-label,
    set by assets/i18n.js) and the gaps are 6 px (Chinese 7 px). Placed after the 400 px rules above, which it overrides. */

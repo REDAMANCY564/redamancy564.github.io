@@ -167,7 +167,7 @@ def home_lists(t, root):
         '<span class="toc-full">' + esc(t("home." + k + ".full")) + "</span>" +
         "<p>" + esc(t("home." + k + ".one")) + "</p></div>" + "</li>" for i, (d, k) in enumerate(PROJECTS))
     papers = "".join("<li>" + esc(x["title"]) + '<br><span class="venue"><i>' + esc(x["venue"]) + "</i>" + year(x) + " · " +
-                     esc(t("home.first_author")) + doi_link(x) + "</span></li>" for x in p.get("papers") or [])
+                     esc(t("home.first_author")) + doi_link(x) + "</span></li>" for x in sorted(p.get("papers") or [], key=lambda x: -int(x.get("year") or 0)))   # newest first, as in home.js
     patents = "".join("<li>" + esc(pick(x["title"])) + '<br><span class="venue">' + esc(pick(x["note"])) + "</span></li>"
                       for x in (p.get("patents") or []) + (p.get("talks") or []))
     rest, bio_html = pick(p.get("bio")) or "", ""   # same as assets/home.js: each bio_link part becomes a link
