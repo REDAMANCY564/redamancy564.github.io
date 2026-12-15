@@ -29,8 +29,8 @@
   "github": "https://github.com/REDAMANCY564",
   "linkedin": "",
   "cv_pdf_lang": {
-    "zh": "assets/cv-zh.pdf?v=20261116a",
-    "en": "assets/cv-en.pdf?v=20261116a"
+    "zh": "assets/cv-zh.pdf?v=20261215c",
+    "en": "assets/cv-en.pdf?v=20261215c"
   },
   "papers": [
     {
@@ -72,12 +72,22 @@
       },
       "year": "2026",
       "doi": "10.1016/j.fbio.2026.110162"
+    },
+    {
+      "title": "Artificial Neural Networks in Food Flavor Analysis: Principles, Applications, and Challenges",
+      "venue": "Food Reviews International",
+      "rank": {
+        "zh": "中科院一区，IF 6.8",
+        "en": "JCR Q1, IF 6.8"
+      },
+      "year": "2026",
+      "pages": "1-23",
+      "doi": "10.1080/87559129.2026.2770085"
     }
   ],
   "submitted": [
     "Comparative analysis and aroma identification of key flavor components in breast milk, other mammalian milk, and infant formula",
     "An ensemble learning framework for predicting flavor-active compounds in breast milk based on electronic nose analysis",
-    "Artificial neural networks in food flavor analysis: A review",
     "A novel method for simultaneous optimization of multiple processes"
   ],
   "cn_papers": [
