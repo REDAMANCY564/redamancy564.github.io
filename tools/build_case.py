@@ -19,7 +19,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[1]
 B = ROOT / "_inputs" / "case-build"
 OUT = ROOT / "case"
-V = "20261215a"
+V = "20261215b"
 # Source of the step 9 data (formula and 303 human milk samples). No paper citation yet: the data are
 # named as the author group's. When the paper is out, add the citation and DOI here only, e.g.
 # FC_WHO = ("作者课题组（Cui 等，期刊 年份，doi:…）", "the author group (Cui et al., Journal year, doi:…)").
@@ -457,8 +457,8 @@ section("step9", "s9.h", "第 9 步　风味改良", "Step 9. Flavor improvement
     gap_table("POF"),
     p("s9.i1", "<b>解读：</b>两类配方奶粉与母乳的差异方向相近：母乳中 (E)-2-壬烯醛、1-庚烯-3-酮和 1-辛烯-3-酮的贡献更大。这与课题组的结论一致：母乳的风味物质以不饱和醛、酮为主，其中 1-庚烯-3-酮和 1-辛烯-3-酮常被描述为金属味（1-辛烯-3-酮：蘑菇、金属）。配方奶粉中二甲基二硫和二甲基三硫更高，课题组认为它们带来洋葱、大蒜样气味，通常由甲硫氨酸的 Strecker 降解产生。对母乳中更高的物质，工具只给方向、不给添加量，并提示婴幼儿配方食品不得加香，只能从原料、工艺和前体调整；配方奶粉中更高的物质需要从原料或工艺方向降低（如控制氧化、热处理和储存条件）。",
       "<b>Interpretation:</b> both formula types differ from human milk in a similar direction: (E)-2-nonenal, 1-hepten-3-one and 1-octen-3-one contribute more in human milk. This agrees with the author group's conclusion: the flavor compounds of human milk are dominated by unsaturated aldehydes and ketones, and 1-hepten-3-one and 1-octen-3-one are often described as metallic (1-octen-3-one: mushroom, metal). Dimethyl disulfide and dimethyl trisulfide are higher in formula; the group links them to onion- and garlic-like notes, typically formed by Strecker degradation of methionine. For compounds higher in human milk the tool gives directions only, no amounts, and notes that infant formula must not contain added flavorings, so only raw materials, processing and precursors can change; compounds higher in formula have to be lowered through raw materials or processing (for example oxidation control, heat treatment and storage)."),
-    p("s9.i3", "母乳中贡献更大的 (E)-2-壬烯醛、1-辛烯-3-酮等也是配方奶粉氧化异味的标志物，因此改良不是让奶粉多氧化。应先降低配方奶粉特有的热加工产物（二甲基二硫、二甲基三硫，以及乳脂受热生成的甲基酮 2-庚酮）；母乳一侧的差距是否需要缩小、缩小多少，需要婴儿接受度的数据来判断。",
-      "(E)-2-Nonenal, 1-octen-3-one and others that contribute more in human milk are also markers of oxidized off-flavor in formula, so improving formula does not mean letting it oxidize more. The first step is to lower the heat-processing products specific to formula (dimethyl disulfide, dimethyl trisulfide, and the methyl ketone 2-heptanone formed when milk fat is heated). Whether the gaps on the human milk side need to be narrowed, and by how much, has to be judged from data on infant acceptance."),
+    p("s9.i3", "母乳中贡献更大的 (E)-2-壬烯醛、1-辛烯-3-酮等也是配方奶粉氧化异味的标志物，因此改良不是让奶粉多氧化。应先降低配方奶粉特有的热加工产物（二甲基二硫、二甲基三硫，以及脂质受热生成的甲基酮 2-庚酮）；母乳一侧的差距是否需要缩小、缩小多少，需要婴儿接受度的数据来判断。",
+      "(E)-2-Nonenal, 1-octen-3-one and others that contribute more in human milk are also markers of oxidized off-flavor in formula, so improving formula does not mean letting it oxidize more. The first step is to lower the heat-processing products specific to formula (dimethyl disulfide, dimethyl trisulfide, and the methyl ketone 2-heptanone formed when lipids are heated). Whether the gaps on the human milk side need to be narrowed, and by how much, has to be judged from data on infant acceptance."),
     p("s9.i4", f"<b>酸类：</b>酸类占母乳挥发物的 {ACID['HM']}%，远高于 CMF 的 {ACID['CMF']}% 和 POF 的 {ACID['POF']}%。这一差别可能与母乳自带的脂肪酶及样品保存有关：母乳样品未经加热，经干冰运输、−80 °C 冻存，脂肪酶可水解甘油三酯、释放游离脂肪酸；配方奶粉经过热处理，酶已失活。",
       f"<b>Acids:</b> acids make up {ACID['HM']}% of the volatiles of human milk, far more than in CMF ({ACID['CMF']}%) and POF ({ACID['POF']}%). This may be related to the lipase of human milk and to sample storage: the human milk samples were not heated, only transported on dry ice and stored at −80 °C, and lipase can release free fatty acids from triglycerides; formula has been heat-treated, which inactivates the enzyme."),
     p("s9.i2", "<b>脂质来源（课题组数据）：</b>10 个 CMF 都含生牛乳；OPO（1,3-二油酸-2-棕榈酸甘油三酯）见于 6 个 CMF 和 5 个 POF；POF 的脂质来源中没有生牛乳或稀奶油，主要是 OPO 和植物油（大豆油、葵花籽油、椰子油、菜籽油、棕榈油等），其中 2 个另加 DHA。课题组指出，CMF 和 POF 因组成不同而香气不同。",
