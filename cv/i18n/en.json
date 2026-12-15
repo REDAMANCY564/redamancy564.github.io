@@ -33,10 +33,10 @@
   "dev.1.meta": "Lead developer · <a href=\"../\">redamancy564.github.io</a>",
   "dev.1": "Designed and built 7 browser-based tools for flavor research: odor-descriptor and taste prediction from molecular structure; a map of 5,000+ flavor molecules comparing odor space with structure space; ingredient and substitute search by odor descriptor; GC-MS peak-table parsing with OAV/ROAV ranking of key flavor compounds; a Bayesian optimization demo for dairy flavor improvement; and a key flavor compound knowledge base with China, EU and US flavoring regulation lookup. All computation runs locally in the browser; raw data are not uploaded. The site also explains my PhD and master's research in step-by-step animations.",
   "dev.2.h": "Automated GC-MS Data Processing System",
-  "dev.2.meta": "Lead developer",
+  "dev.2.meta": "Sole developer",
   "dev.2": "Designed, built and maintain a program that extracts and analyses GC-MS data after manual peak integration: automatic retention-time matching, merging of adjacent peaks, and rule-based choice of the flavor compound when one peak has several library candidates. Cut secondary data processing from hours to minutes and removed manual transcription errors; in routine research use, 3,000+ samples so far.",
   "dev.3.h": "Electronic-Nose Data Processing Code",
-  "dev.3.meta": "Lead developer",
+  "dev.3.meta": "Sole developer",
   "dev.3": "Extracts data from raw txt files and performs baseline correction and resistance calculation, replacing manual per-sample processing; 5,000+ electronic-nose samples processed, giving standardized input for modeling.",
 
   "cv.industry": "Industry R&D projects",
