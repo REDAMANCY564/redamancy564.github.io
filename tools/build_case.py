@@ -19,7 +19,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[1]
 B = ROOT / "_inputs" / "case-build"
 OUT = ROOT / "case"
-V = "20261224a"
+V = "20261224b"
 # Source of the step 9 data (formula and 303 human milk samples): Cui et al., Food Chemistry, accepted (no volume or DOI yet).
 # When it is out, add the year and DOI here and in FCZ/FCE.
 FCZ, FCE = "Cui 等，<i>Food Chemistry</i>，<span class=\"nobr\">已接收</span>", "Cui et al., <i>Food Chemistry</i>, accepted"

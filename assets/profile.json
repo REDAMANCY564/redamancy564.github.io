@@ -29,15 +29,15 @@
   "github": "https://github.com/REDAMANCY564",
   "linkedin": "",
   "cv_pdf_lang": {
-    "zh": "assets/cv-zh.pdf?v=20261224a",
-    "en": "assets/cv-en.pdf?v=20261224a"
+    "zh": "assets/cv-zh.pdf?v=20261224b",
+    "en": "assets/cv-en.pdf?v=20261224b"
   },
   "papers": [
     {
       "title": "Differentiating human milk and animal milk odor profiles and investigating influencing factors using electronic nose and machine learning",
       "venue": "Food Bioscience",
       "rank": {
-        "zh": "中科院一区，IF 6.2",
+        "zh": "JCR Q1，IF 6.2",
         "en": "JCR Q1, IF 6.2"
       },
       "year": "2026",
@@ -47,7 +47,7 @@
       "title": "Prediction of flavor of Maillard reaction product of beef tallow residue based on artificial neural network",
       "venue": "Food Chemistry: X",
       "rank": {
-        "zh": "中科院一区，IF 9.2",
+        "zh": "JCR Q1，IF 9.2",
         "en": "JCR Q1, IF 9.2"
       },
       "year": "2022",
@@ -57,7 +57,7 @@
       "title": "Process modeling and simulation of key volatile compounds of Maillard reaction products derived from beef tallow residue hydrolysate based on proxy model",
       "venue": "Foods",
       "rank": {
-        "zh": "中科院一区，IF 6.0",
+        "zh": "JCR Q1，IF 6.0",
         "en": "JCR Q1, IF 6.0"
       },
       "year": "2022",
@@ -67,7 +67,7 @@
       "title": "Quantitative analysis of fatty acids and amino acids as precursors to human milk flavor through importance ranking modeling",
       "venue": "Food Bioscience",
       "rank": {
-        "zh": "中科院一区，IF 6.2",
+        "zh": "JCR Q1，IF 6.2",
         "en": "JCR Q1, IF 6.2"
       },
       "year": "2026",
@@ -77,7 +77,7 @@
       "title": "Artificial Neural Networks in Food Flavor Analysis: Principles, Applications, and Challenges",
       "venue": "Food Reviews International",
       "rank": {
-        "zh": "中科院一区，IF 6.8",
+        "zh": "JCR Q1，IF 6.8",
         "en": "JCR Q1, IF 6.8"
       },
       "year": "2026",
@@ -92,14 +92,14 @@
         "en": "Accepted"
       },
       "rank": {
-        "zh": "中科院一区，IF 10.4",
+        "zh": "JCR Q1，IF 10.4",
         "en": "JCR Q1, IF 10.4"
       }
     }
   ],
   "submitted": [
-    "An ensemble learning framework for predicting flavor-active compounds in breast milk based on electronic nose analysis",
-    "A novel method for simultaneous optimization of multiple processes"
+    "Rapid non-destructive estimation of key odorant activity in human milk from electronic nose responses using adaptive ensemble learning",
+    "Simultaneous optimization of amino acid additions for target Maillard reaction flavors using a multiple-model mechanism neural network"
   ],
   "cn_papers": [
     {
