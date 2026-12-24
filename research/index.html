@@ -57,15 +57,16 @@
       <svg class="rs-svg rs-ov" hidden aria-hidden="true"></svg>
       <div class="rs-ctrl" hidden>
         <button type="button" class="rs-nav rs-prev" data-i18n="rs.prev">上一步</button>
-        <div class="rs-mid"><span class="rs-pos" aria-live="polite"></span><span class="rs-acts"><button type="button" class="rs-replay" data-i18n="rs.replay">重播</button><button type="button" class="rs-replay rs-pause">暂停</button></span></div>
+        <div class="rs-mid"><span class="rs-pos" aria-live="polite"></span><span class="rs-acts"><button type="button" class="rs-replay" data-i18n="rs.replay">重播</button><button type="button" class="rs-replay rs-pause">暂停</button><button type="button" class="rs-replay rs-skip" data-i18n="rs.skip">跳过动画</button></span></div>
         <button type="button" class="rs-nav rs-next" data-i18n="rs.next">下一步</button>
       </div>
       <div class="rs-body">
-        <div class="rs-canvas"><p class="rs-say" hidden aria-live="polite"></p><svg class="rs-svg rs-detail" hidden aria-hidden="true"></svg><ol class="rs-saylist" hidden></ol></div>
+        <div class="rs-canvas"><p class="rs-say" hidden aria-live="polite"></p><svg class="rs-svg rs-detail" hidden aria-hidden="true"></svg><p class="rs-schem" hidden data-i18n="rs.schem">示意图，不是实测数据。</p><ol class="rs-saylist" hidden></ol></div>
         <div class="rs-text">
           <article class="rs-step" data-step="1">
             <h3><span class="rs-no">1</span><span data-i18n="rs.s1.name">闻</span></h3>
             <p class="rs-lede" data-i18n="rs.s1.lede">一滴母乳的<span class="nobr">气味指纹</span></p>
+            <p class="rs-key" data-i18n="rs.s1.key">母乳的气味与高山荷斯坦牛乳最接近；与地区相比，和母亲的脂肪、蛋白质摄入<span class="nobr">关联更强</span>。</p>
             <div class="rs-cap">
               <p data-i18n="rs.s1.cap">用电子鼻测定了 6 个城市的 303 份母乳和 20 组动物乳（每组 50 份，共 1000 份），合计 1303 份样品。母乳的气味指纹与高山荷斯坦牛乳接近，与其他动物乳明显分开；六个城市的母乳之间区分不开，但按电子鼻信号聚类，可分为三簇。与地区相比，母亲 <span class="nobr">24 h</span> 膳食中的脂肪、蛋白质摄入量与气味指纹的<span class="nobr">关联更强</span>。</p>
               <p class="rs-src" data-i18n-html="rs.s1.src">出处：<a href="https://doi.org/10.1016/j.fbio.2026.109688" target="_blank" rel="noopener">doi:10.1016/j.fbio.2026.109688</a></p>
@@ -74,6 +75,7 @@
           <article class="rs-step" data-step="2">
             <h3><span class="rs-no">2</span><span data-i18n="rs.s2.name">识</span></h3>
             <p class="rs-lede" data-i18n="rs.s2.lede">找出起作用的物质</p>
+            <p class="rs-key" data-i18n="rs.s2.key">对母乳气味贡献最大的是 10 种醛和酮。</p>
             <div class="rs-cap">
               <p data-i18n="rs.s2.cap">用感官评价和 <span class="nobr">GC-O-MS</span> 对比母乳、婴儿配方奶粉和五种动物乳，通过 ROAV 筛选出区分各类乳的关键风味物质。感官评价中，母乳的金属味、鱼腥味和油脂味比其他乳品更突出，婴儿配方奶粉的金属味较弱。在已发表的 50 份母乳中，ROAV ≥ 1 的关键风味物质有 10 个，主要是 1-庚烯-3-酮（平均 ROAV 50.0）、1-辛烯-3-酮（47.8）、己醛（25.6）、(E,E)-2,4-壬二烯醛（5.8）和辛醛（5.8）。沿用电子鼻聚类得到的三簇标签，母乳的 ROAV 数据也能较好地<span class="nobr">区分这三簇</span>。</p>
               <p class="rs-src" data-i18n-html="rs.s2.src">出处：关键风味物质及 ROAV 见 <a href="https://doi.org/10.1016/j.fbio.2026.110162" target="_blank" rel="noopener">doi:10.1016/j.fbio.2026.110162</a>；感官评价和各类乳的对比见 Cui 等（<i>Food Chemistry</i>，<span class="nobr">已接收）</span></p>
@@ -82,6 +84,7 @@
           <article class="rs-step" data-step="3">
             <h3><span class="rs-no">3</span><span data-i18n="rs.s3.name">测</span></h3>
             <p class="rs-lede" data-i18n="rs.s3.lede">用电子鼻读出 <span class="nobr">GC-O-MS</span> <span class="nobr">的结果</span></p>
+            <p class="rs-key" data-i18n="rs.s3.key">用电子鼻就能快速估计这些物质的相对强弱，不必每个样品都做 <span class="nobr">GC-O-MS</span>。</p>
             <div class="rs-cap">
               <p data-i18n="rs.s3.cap">用电子鼻的快速信号，预测第二步用 <span class="nobr">GC-O-MS</span> 确定的关键风味物质：先压缩 14 个传感器信号，再由六种模型按物质加权组合。从两个维度评估预测准确性：（1）排序一致性，即预测值与实测值的强度排序是否一致；（2）数值偏差，即预测值与实测值之间的数值差异程度。</p>
               <p class="rs-src" data-i18n-html="rs.s3.src">出处：审稿中</p>
@@ -90,6 +93,7 @@
           <article class="rs-step" data-step="4">
             <h3><span class="rs-no">4</span><span data-i18n="rs.s4.name">调</span></h3>
             <p class="rs-lede" data-i18n="rs.s4.lede">追到脂肪酸，回到婴儿<span class="nobr">配方奶粉</span></p>
+            <p class="rs-key" data-i18n="rs.s4.key">亚油酸和 α-亚麻酸与母乳风味关联最强，是调整婴儿配方奶粉时优先考虑的脂肪酸。</p>
             <div class="rs-cap">
               <p data-i18n="rs.s4.cap">按与母乳风味的关联程度，对脂肪酸和游离氨基酸排序：亚油酸（重要性 1.00）和 α-亚麻酸（0.83）与母乳风味的关联最强；游离氨基酸作为香气前体影响很小（最高的赖氨酸为 0.13）。这里说的是它们作为香气前体的重要性，不是它们本身的滋味（如谷氨酸的鲜味）。因此，调整婴儿配方奶粉时以优化脂肪酸的种类及配比为主，并兼顾游离氨基酸。</p>
               <p class="rs-src" data-i18n-html="rs.s4.src">出处：<a href="https://doi.org/10.1016/j.fbio.2026.110162" target="_blank" rel="noopener">doi:10.1016/j.fbio.2026.110162</a></p>
@@ -108,15 +112,16 @@
       <svg class="rs-svg rs-ov" hidden aria-hidden="true"></svg>
       <div class="rs-ctrl" hidden>
         <button type="button" class="rs-nav rs-prev" data-i18n="rs.prev">上一步</button>
-        <div class="rs-mid"><span class="rs-pos" aria-live="polite"></span><span class="rs-acts"><button type="button" class="rs-replay" data-i18n="rs.replay">重播</button><button type="button" class="rs-replay rs-pause">暂停</button></span></div>
+        <div class="rs-mid"><span class="rs-pos" aria-live="polite"></span><span class="rs-acts"><button type="button" class="rs-replay" data-i18n="rs.replay">重播</button><button type="button" class="rs-replay rs-pause">暂停</button><button type="button" class="rs-replay rs-skip" data-i18n="rs.skip">跳过动画</button></span></div>
         <button type="button" class="rs-nav rs-next" data-i18n="rs.next">下一步</button>
       </div>
       <div class="rs-body">
-        <div class="rs-canvas"><p class="rs-say" hidden aria-live="polite"></p><svg class="rs-svg rs-detail" hidden aria-hidden="true"></svg><ol class="rs-saylist" hidden></ol></div>
+        <div class="rs-canvas"><p class="rs-say" hidden aria-live="polite"></p><svg class="rs-svg rs-detail" hidden aria-hidden="true"></svg><p class="rs-schem" hidden data-i18n="rs.schem">示意图，不是实测数据。</p><ol class="rs-saylist" hidden></ol></div>
         <div class="rs-text">
           <article class="rs-step" data-step="1">
             <h3><span class="rs-no">1</span><span data-i18n="rs.m1.name">点</span></h3>
             <p class="rs-lede" data-i18n="rs.m1.lede">由成分预测风味</p>
+            <p class="rs-key" data-i18n="rs.m1.key">测出产物里挥发物的含量，就能预测<span class="nobr">感官评分</span>。</p>
             <div class="rs-cap">
               <p data-i18n="rs.m1.cap">用五种酶分别酶解牛油渣再做美拉德反应，测定产物的挥发性物质并做感官评价。以部分重要挥发性物质含量为输入、感官评分为输出，用神经网络建立预测模型；考虑物质之间的相互作用和掩蔽后，多数风味的预测效果更好。风味蛋白酶与木瓜蛋白酶协同酶解的产物肉香最突出。</p>
               <p class="rs-src" data-i18n-html="rs.m1.src">出处：<a href="https://doi.org/10.1016/j.fochx.2022.100447" target="_blank" rel="noopener">doi:10.1016/j.fochx.2022.100447</a></p>
@@ -125,6 +130,7 @@
           <article class="rs-step" data-step="2">
             <h3><span class="rs-no">2</span><span data-i18n="rs.m2.name">线</span></h3>
             <p class="rs-lede" data-i18n="rs.m2.lede">把时间点连成曲线</p>
+            <p class="rs-key" data-i18n="rs.m2.key">只测 5 个时间点，就能画出关键风味物质随酶解时间变化的完整曲线。</p>
             <div class="rs-cap">
               <p data-i18n="rs.m2.cap">把牛油渣酶解 0 到 8 小时后做美拉德反应，用 <span class="nobr">GC-O-MS</span> 和 ROAV 确定 9 种关键风味物质，酶解 4 小时烤香最突出。比较三种方法把 5 个时间点连成曲线：多项式拟合不够平滑，样条插值两端振荡并出现负值，曲线预测模型平滑且无负值，在验证中误差最小。</p>
               <p class="rs-src" data-i18n-html="rs.m2.src">出处：<a href="https://doi.org/10.3390/foods11192962" target="_blank" rel="noopener">doi:10.3390/foods11192962</a></p>
@@ -133,6 +139,7 @@
           <article class="rs-step" data-step="3">
             <h3><span class="rs-no">3</span><span data-i18n="rs.m3.name">面</span></h3>
             <p class="rs-lede" data-i18n="rs.m3.lede">从 25 组实验到整个配方空间</p>
+            <p class="rs-key" data-i18n="rs.m3.key">只做 25 组实验，就能选出兼顾风味和成本的氨基酸配比。</p>
             <div class="rs-cap">
               <p data-i18n="rs.m3.cap">从 17 种氨基酸中筛出 9 种，用拉丁超立方抽样设计 25 组组合，训练神经网络预测 6 项感官风味；再把风味与目标的差距和原料成本合成总分，从所有组合中选出最优配比并<span class="nobr">实验验证</span>。</p>
             </div>
@@ -142,7 +149,6 @@
     </div>
     </section>
 
-    <p class="rs-note" data-i18n="rs.note">图为示意，具体数据见论文。</p>
   </main>
 
   <footer class="site-footer">
