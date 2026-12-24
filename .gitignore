@@ -87,3 +87,4 @@ desktop.ini
 
 # Hallmark audit report (2026-11-18): kept local only
 /AUDIT-HALLMARK.md
+*.docx
