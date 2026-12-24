@@ -19,8 +19,9 @@
     return n;
   }
 
-  function tag(kind) {
-    const key = { t1k: "legend.t1k", t1d: "legend.t1d", t2: "legend.t2", t3: "legend.t3" }[kind];
+  // label: optional i18n key in place of the tier's own name (the food page names how a key flavor compound was established)
+  function tag(kind, label) {
+    const key = label || { t1k: "legend.t1k", t1d: "legend.t1d", t2: "legend.t2", t3: "legend.t3" }[kind];
     return el("span", { class: "tag " + kind, text: I18N.t(key) });
   }
 

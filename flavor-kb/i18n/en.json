@@ -3,7 +3,7 @@
   "hero.short": "Flavor Knowledge Base & Regulations",
   "hero.intro": "Look up a food or a flavor compound: which compounds create a food's aroma, which foods a compound occurs in, and related research papers. Data are grouped into three tiers by strength of evidence.",
   "legend.title": "Evidence tiers",
-  "legend.t1k_desc": "From the main text of the review by Dunkel et al. (2014): compounds confirmed by GC-O, quantitation and recombination experiments to contribute to the food's aroma; the key flavor compounds of human milk are the author's published data (Cui et al. 2026, Table 1: ROAV ≥ 1 and perceived in GC-O).",
+  "legend.t1k_desc": "Key flavor compounds on this site: ROAV ≥ 1 and perceivable in GC-O, or confirmed by recombination experiments. From the main text of the review by Dunkel et al. (2014): compounds confirmed by GC-O, quantitation and recombination experiments to contribute to the food's aroma; the key flavor compounds of human milk are the author's published data (Cui et al. 2026, Table 1: ROAV ≥ 1 and perceived in GC-O).",
   "legend.t1d_desc": "From FlavorDB2, FooDB (entries with a reference) or the author's published data: the compound has been detected in the food. Detection does not mean it contributes to the aroma.",
   "legend.t2_desc": "Related papers retrieved live from Europe PMC when you open a page. Listed only, not summarized.",
   "legend.t3_desc": "Fetches the abstract for a DOI you enter and marks the flavor compound names it contains. Text matching only, not the paper's conclusions.",

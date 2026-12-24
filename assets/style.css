@@ -345,6 +345,8 @@ a.help:hover { border-color: var(--accent); color: var(--accent); }
 .thanks-table { max-width: 760px; }
 .thanks-table td { white-space: normal; vertical-align: top; }
 .thanks-table .thanks-who, .thanks-table th { white-space: nowrap; }
+.thanks-table .thanks-line { display: block; }
+.thanks-table .thanks-line + .thanks-line { margin-top: 0.35em; }
 .paper-list { padding-left: 1.4em; margin: 0 0 var(--sp-4); max-width: 760px; }
 /* Homepage: projects as a table of contents (number, name, one sentence); papers numbered [1] and
    patents aligned to the same text column. No cards, borders or images. */

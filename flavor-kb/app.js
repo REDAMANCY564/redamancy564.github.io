@@ -120,7 +120,7 @@
     if (hasKfo) {
       // key flavor compounds: Dunkel 2014 statements, or the author's published data (human milk, Table 1)
       const author = f.kfo_src === "author";
-      card.append(el("p", { class: "small kb-tag-line" }, [tag("t1k"), " ", I18N.t(author ? "food.kfo_desc_author" : "food.kfo_desc")]));
+      card.append(el("p", { class: "small kb-tag-line" }, [tag("t1k", author ? "legend.t1k_roav" : "legend.t1k_rec"), " ", I18N.t(author ? "food.kfo_desc_author" : "food.kfo_desc")]));
       if (author) {
         card.append(el("p", { class: "stmt muted" }, [I18N.t("food.kfo_author_src") + " ",
           el("a", { href: "https://doi.org/10.1016/j.fbio.2026.110162", target: "_blank", rel: "noopener", text: "doi:10.1016/j.fbio.2026.110162" })]));

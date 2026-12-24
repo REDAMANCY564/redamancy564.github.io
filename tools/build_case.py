@@ -7,7 +7,7 @@ Inputs, all in _inputs/case-build/ (not committed): url_example4_zh.json (GC-MS 
 preds.json (odor and taste model
 outputs), and the three group-mean CSVs hm_target_n303.csv, cmf_sample_n10.csv, pof_sample_n10.csv
 (made by build_fc.py from the author group's data; copies are published in case/data/).
-The step 9 gap tables are computed from the three CSVs in this script (ROAV ratios, no contribution shares).
+The step 9 rank table is computed from the three CSVs in this script (rank by ROAV within each sample).
 Run from the repository root: python tools/build_case.py, then python tools/prerender.py.
 Edit the page text here, not in case/index.html or case/i18n/*.json.
 """
@@ -19,12 +19,12 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[1]
 B = ROOT / "_inputs" / "case-build"
 OUT = ROOT / "case"
-V = "20261215c"
-# Source of the step 9 data (formula and 303 human milk samples). No paper citation yet: the data are
-# named as the author group's. When the paper is out, add the citation and DOI here only, e.g.
-# FC_WHO = ("作者课题组（Cui 等，期刊 年份，doi:…）", "the author group (Cui et al., Journal year, doi:…)").
-FC_WHO = ("作者课题组", "the author group")                       # "第 9 步用{FC_WHO} 303 份母乳……"
-FC_DATA = ("作者课题组数据", "data of the author group")         # source line in the data list
+V = "20261224a"
+# Source of the step 9 data (formula and 303 human milk samples): Cui et al., Food Chemistry, accepted (no volume or DOI yet).
+# When it is out, add the year and DOI here and in FCZ/FCE.
+FCZ, FCE = "Cui 等，<i>Food Chemistry</i>，<span class=\"nobr\">已接收</span>", "Cui et al., <i>Food Chemistry</i>, accepted"
+FC_WHO = (f"作者课题组（{FCZ}）", f"the author group ({FCE})")    # "第 9 步用{FC_WHO} 303 份母乳……"
+FC_DATA = (f"作者课题组数据（{FCZ}）", f"data of the author group ({FCE})")   # source line in the data list
 FC_COL = ("课题组<br class=\"cs-br\">计算值", "Group<br class=\"cs-br\"> values")           # header of the ROAV column in step 9
 FC_RANK = ("课题组<br class=\"cs-br\">排序", "Group<br class=\"cs-br\"> rank")                            # header of the rank column in step 9
 
@@ -105,8 +105,7 @@ preds = json.load(open(B / "preds.json", encoding="utf-8"))
 
 N["1629-58-9"] = ("1-戊烯-3-酮", "1-penten-3-one")
 
-# Step 9 gaps from the published CSVs: ROAV of each group (its largest contributor = 100). Only compounds with ROAV >= 1 on
-# at least one side are listed: (a) detected on one side only, (b) ROAV at least 2-fold apart.
+# Step 9 from the published CSVs: ROAV of each group (its largest contributor = 100).
 def group(name):
     rows = list(csv.reader(open(B / name, encoding="utf-8-sig")))[1:]
     assert (OUT / "data" / name).read_bytes() == (B / name).read_bytes(), name
@@ -117,19 +116,6 @@ def group(name):
     return rel, {c: 100 * v / top for c, v in oav.items()}, f"{acid:.1f}"
 GRP = {"HM": group("hm_target_n303.csv"), "CMF": group("cmf_sample_n10.csv"), "POF": group("pof_sample_n10.csv")}
 ACID = {k: v[2] for k, v in GRP.items()}
-def roav_gaps(k):
-    (hr, h, _), (fr, f, _) = GRP["HM"], GRP[k]
-    out = {"hm_only": [], "if_only": [], "hm_up": [], "if_up": []}
-    for c in set(h) | set(f):
-        x, y = h.get(c), f.get(c)
-        if max(x or 0, y or 0) < 1: continue
-        if c not in fr: out["hm_only"].append((c, x, None))
-        elif c not in hr: out["if_only"].append((c, None, y))
-        elif x >= 2 * y: out["hm_up"].append((c, x, y))
-        elif y >= 2 * x: out["if_up"].append((c, x, y))
-    for v in out.values(): v.sort(key=lambda r: -max(r[1] or 0, r[2] or 0))
-    return out
-
 # HM ROAV: tool (mean contents) vs the author group's values (per-sample, then averaged)
 hm = {}
 for row in list(csv.reader(open(B / "hm_target_n303.csv", encoding="utf-8-sig")))[1:]:
@@ -168,9 +154,9 @@ def fig(src, key, z, e, alt_key, alt_z, alt_e):
 
 # 0 background (user's final text, verbatim)
 section("background", "s0.h", "背景", "Background", [
-    p("s0.p1", "母乳是婴儿喂养的金标准。婴儿配方奶粉的研发目标已从“营养母乳化”“结构母乳化”（使乳脂肪球和脂质的结构接近母乳）进一步迈向“风味母乳化”：婴儿配方奶粉的宏量营养素已较接近母乳，但在风味上仍有明显差异，这会影响婴儿的接受度，也可能影响婴儿日后的饮食偏好（Mennella 等，2001）。弄清母乳的关键风味物质及其与配方奶粉的差别，是风味母乳化的第一步。这里的“母乳化”是研究方向的说法；按《婴幼儿配方乳粉产品配方注册管理办法》，产品标签不得使用“母乳化”等表述。",
-      "Human milk is the gold standard for infant feeding. Infant formula development has moved from matching human milk in nutrition, to matching its structure (milk fat globules and lipids built like those of human milk), and now towards matching its flavor. Infant formula is already close to human milk in macronutrients but still differs clearly in flavor, which affects how well infants accept it and may also shape their later food preferences (Mennella et al., 2001). Identifying the key flavor compounds of human milk, and how formula differs, is the first step towards matching its flavor. “Matching human milk” (“humanized” in Chinese usage) describes a research direction: under China's Administrative Measures for the Registration of Infant and Young Child Formula Milk Powder Product Formulas, product labels must not use such wording."),
-    p("s0.p2", f"本页以一份母乳样品为例，演示完整的分析流程。样品 {SAMPLE} 是 {P4ZH}50 份母乳中的一份，挥发物组成接近 50 份的平均水平（按三种距离计算，与平均值的接近程度分别排第 2、3、2 位）。第 1~8 步只使用这份样品和已发表数据；第 9 步使用{FC_WHO[0]} 303 份母乳和 20 个婴儿配方奶粉样品的平均数据。这 50 份和 303 份是两批不同的样品。每一步依次说明要回答的问题、所用工具（点击链接可载入相同的输入）、结果、解读和局限。",
+    p("s0.p1", f"母乳是婴儿喂养的金标准。婴儿配方奶粉的研发目标已从“营养母乳化”“结构母乳化”（使乳脂肪球和脂质的结构接近母乳）进一步迈向“风味母乳化”：婴儿配方奶粉的宏量营养素已较接近母乳，但在风味上仍有明显差异：感官评价中，母乳的金属味、鱼腥味和油脂味比其他乳品更突出；婴儿配方奶粉的奶香味、青草味、谷物味和油脂味较强，金属味较弱（{FCZ}）。这种差异会影响婴儿的接受度，也可能影响婴儿日后的饮食偏好（Mennella 等，2001）。弄清母乳的关键风味物质及其与配方奶粉的差别，是风味母乳化的第一步。这里的“母乳化”是研究方向的说法；按《婴幼儿配方乳粉产品配方注册管理办法》，产品标签不得使用“母乳化”等表述。",
+      f"Human milk is the gold standard for infant feeding. Infant formula development has moved from matching human milk in nutrition, to matching its structure (milk fat globules and lipids built like those of human milk), and now towards matching its flavor. Infant formula is already close to human milk in macronutrients but still differs clearly in flavor. In sensory evaluation, human milk has more pronounced metallic, fishy and fatty notes than other milks, while infant formula is stronger in milky, grassy, cereal-like and fatty notes and weak in metallic notes ({FCE}). This difference affects how well infants accept formula and may also shape their later food preferences (Mennella et al., 2001). Identifying the key flavor compounds of human milk, and how formula differs, is the first step towards matching its flavor. “Matching human milk” (“humanized” in Chinese usage) describes a research direction: under China's Administrative Measures for the Registration of Infant and Young Child Formula Milk Powder Product Formulas, product labels must not use such wording."),
+    p("s0.p2", f"本页以一份母乳样品为例，演示完整的分析流程。样品 {SAMPLE} 是 {P4ZH}50 份母乳中的一份，挥发物组成接近 50 份的平均水平（按三种距离计算，与平均值的接近程度分别排第 2、3、2 位）。第 1~8 步只使用这份样品和已发表数据；第 9 步使用{FC_WHO[0]}303 份母乳和 20 个婴儿配方奶粉样品的平均数据。这 50 份和 303 份是两批不同的样品。每一步依次说明要回答的问题、所用工具（点击链接可载入相同的输入）、结果、解读和局限。",
       f"This page takes one human milk sample as an example of the complete analysis. Sample {SAMPLE} is one of the 50 human milk samples of {P4EN}, and its volatile profile is close to the average of the 50 (ranked 2nd, 3rd and 2nd for closeness to the mean by three distance measures). Steps 1 to 8 use only this sample and published data; step 9 uses the mean data of {FC_WHO[1]} for 303 human milk samples and 20 infant formula samples. The 50 and the 303 samples are two separate batches. Each step gives the question, the tool (the links load the same input), the result, the interpretation and the limitations."),
     p("s0.p3", f"<b>母乳样品：</b>第 1~8 步的 50 份来自 {C4ZH}，采自安徽省，为产后 15~28 天的成熟乳（中位数 22 天）；采集后冷藏，干冰运输，在 −80 °C 冻存，7 天内完成分析。第 9 步的 303 份采自 6 个城市，为产后 14 天以后的母乳，同样经干冰运输、−80 °C 冻存。",
       f"<b>Human milk samples:</b> the 50 samples of steps 1 to 8 come from {C4EN}: mature milk collected in Anhui Province 15 to 28 days after birth (median 22), cooled on ice, transported on dry ice, stored at −80 °C and analysed within 7 days. The 303 samples of step 9 were collected in 6 cities more than 14 days after birth and were likewise transported on dry ice and stored at −80 °C."),
@@ -213,8 +199,8 @@ section("step2", "s2.h", "第 2 步　关键风味物质", "Step 2. Key flavor c
     tbl2,
     fig("gcms-rank", "s2.fig", "工具中的排序表（前 10 位）：阈值单位为 μg/kg，气味描述来自风味知识库或模型预测。", "The ranking table in the tool (top 10): thresholds in μg/kg; odor descriptions from the flavor knowledge base or the model.",
         "s2.alt", "GC-MS 风味解读示例 4 的 ROAV 排序表截图", "Screenshot of the ROAV ranking table of GC-MS example 4"),
-    p("s2.i1", "<b>解读：</b>ROAV ≥ 1 的关键风味物质共 9 个（8 个醛、1 个酮），其中 (E,E)-2,4-壬二烯醛（ROAV 100）和 1-庚烯-3-酮（83.4）贡献最大。己醛在这 9 个物质中含量最高（13.1%），但阈值较高，ROAV 只排第 6。己酸、辛酸、癸酸等酸类的含量最高（分别为 24.5%、33.0% 和 14.5%），但阈值也高，ROAV 都小于 1，因此不列入关键风味物质。ROAV 使用水中觉察阈值，取自 van Gemert（2011）的汇编（作者课题组取值）。",
-      "<b>Interpretation:</b> 9 key flavor compounds have ROAV ≥ 1 (eight aldehydes, one ketone), led by (E,E)-2,4-nonadienal (ROAV 100) and 1-hepten-3-one (83.4). Hexanal has the highest content of these 9 (13.1%) but a higher threshold, so its ROAV ranks only 6th. Acids such as hexanoic, octanoic and decanoic acid have the highest contents (24.5%, 33.0% and 14.5%), but their thresholds are high too and their ROAV is below 1, so they are not counted as key flavor compounds. The ROAV uses odor detection thresholds in water from the compilation of van Gemert (2011) (author group values)."),
+    p("s2.i1", "<b>解读：</b>ROAV ≥ 1 的物质共 9 个（8 个醛、1 个酮），其中 7 个在已发表的母乳关键风味物质名单里（Cui 等，2026，Table 1），(E,Z)-2,4-癸二烯醛和 (E)-2-癸烯醛不在。(E,E)-2,4-壬二烯醛（ROAV 100）和 1-庚烯-3-酮（83.4）贡献最大。己醛在这 9 个物质中含量最高（13.1%），但阈值较高，ROAV 只排第 6。己酸、辛酸、癸酸等酸类的含量最高（分别为 24.5%、33.0% 和 14.5%），但阈值也高，ROAV 都小于 1，因此不列入关键风味物质。ROAV 使用水中觉察阈值，取自 van Gemert（2011）的汇编（作者课题组取值）。",
+      "<b>Interpretation:</b> 9 compounds have ROAV ≥ 1 (eight aldehydes, one ketone); 7 of them are on the published list of key flavor compounds of human milk (Cui et al. 2026, Table 1), while (E,Z)-2,4-decadienal and (E)-2-decenal are not. (E,E)-2,4-Nonadienal (ROAV 100) and 1-hepten-3-one (83.4) contribute most. Hexanal has the highest content of these 9 (13.1%) but a higher threshold, so its ROAV ranks only 6th. Acids such as hexanoic, octanoic and decanoic acid have the highest contents (24.5%, 33.0% and 14.5%), but their thresholds are high too and their ROAV is below 1, so they are not counted as key flavor compounds. The ROAV uses odor detection thresholds in water from the compilation of van Gemert (2011) (author group values)."),
     lim("s2", "ROAV 只反映样品内各物质的相对贡献，不能说明是否能被闻到；阈值是水中的，不是母乳基质中的。",
         "ROAV shows only the relative contributions within one sample, not whether a compound can be smelled; the thresholds are for water, not for the milk matrix."),
 ])
@@ -415,22 +401,25 @@ for i, (c, v) in enumerate(hm_rows):
 tbl9 = ('<div class="table-wrap"><table class="cs-table cs-rank"><thead><tr>' + th("s9.c0", '工具<br class="cs-br">排序', 'Tool<br class="cs-br"> rank', True) + th("s9.c1", "物质", "Compound")
         + th("s9.c2", '工具<br class="cs-br">计算值', 'Tool<br class="cs-br"> values', True) + th("s9.c3", FC_COL[0], FC_COL[1], True)
         + th("s9.c4", FC_RANK[0], FC_RANK[1], True) + "</tr></thead><tbody>" + "".join(rows9) + "</tbody></table></div>")
-def gap_table(k):
-    """One table per formula type: the four groups of roav_gaps(), with the ROAV on both sides."""
-    G = roav_gaps(k); body = []
+# Step 9 rank table: rank of each compound by ROAV within each sample (1 = largest), for compounds in the top 10 of at least
+# one sample. Checked against the table the user gave for round 7 (EXPECT9); the script stops if the CSVs give anything else.
+RANK = {k: {c: i + 1 for i, c in enumerate(sorted(GRP[k][1], key=lambda c: -GRP[k][1][c]))} for k in GRP}
+STAR9 = ("624-92-0", "110-43-0")   # thresholds differ widely in the literature; see s9.note
+EXPECT9 = [("5910-87-2", 1, 1, 2), ("4312-99-6", 2, 9, 4), ("2918-13-0", 3, 6, 6), ("66-25-1", 4, 3, 1), ("18829-56-6", 5, None, None),
+           ("124-19-6", 6, 5, 3), ("2548-87-0", 7, 8, 9), ("124-13-0", 8, 11, 5), ("3913-81-3", 9, 14, 14), ("25152-83-4", 10, 7, 18),
+           ("25152-84-5", 12, 4, 12), ("110-62-3", 22, 13, 7), ("3658-80-8", None, 2, 8), ("624-92-0", None, 10, 13), ("110-43-0", None, 12, 10)]
+def rank_table():
+    sel = [c for c in set().union(*RANK.values()) if any(RANK[k].get(c, 99) <= 10 for k in RANK)]
+    sel.sort(key=lambda c: (RANK["HM"].get(c, 999), RANK["CMF"].get(c, 999)))
+    got = [(c, RANK["HM"].get(c), RANK["CMF"].get(c), RANK["POF"].get(c)) for c in sel]
+    assert got == EXPECT9, got
     T("s9.nd", "未检出", "not detected")
     nd = '<span class="muted" data-i18n="s9.nd">未检出</span>'
-    for g, z, e in [("hm_only", f"只在母乳中检出", "Detected only in human milk"), ("if_only", f"只在 {k} 中检出", f"Detected only in {k}"),
-                    ("hm_up", "母乳更高（2 倍及以上）", "Higher in human milk (2-fold or more)"), ("if_up", f"{k} 更高（2 倍及以上）", f"Higher in {k} (2-fold or more)")]:
-        if not G[g]: continue
-        key = T(f"s9.{k}.{g}", z, e)
-        body.append(f'<tr class="cs-grp"><td colspan="4" data-i18n="{key}">{z}</td></tr>')
-        for c, x, y in G[g]:
-            ratio = "-" if x is None or y is None else f"{max(x, y) / min(x, y):.1f}"
-            body.append(f'<tr><td class="nm">{cn(c)}</td><td class="num">{nd if x is None else f3(x)}</td><td class="num">{nd if y is None else f3(y)}</td><td class="num">{ratio}</td></tr>')
-        print(k, z, "；".join(f"{N[c][0]} {'未检出' if x is None else f3(x)} / {'未检出' if y is None else f3(y)}" for c, x, y in G[g]))
-    return ('<div class="table-wrap"><table class="cs-table"><thead><tr>' + th("s9.g1", "物质", "Compound") + th("s9.g2", "母乳 ROAV", "Human milk ROAV", True)
-            + th(f"s9.g3.{k}", f"{k} ROAV", f"{k} ROAV", True) + th("s9.g4", "相差倍数", "Ratio", True) + "</tr></thead><tbody>" + "".join(body) + "</tbody></table></div>")
+    body = "".join(f'<tr><td class="nm">{cn(c)}{"*" if c in STAR9 else ""}</td>' + "".join(f'<td class="num">{nd if r is None else r}</td>' for r in rs) + "</tr>"
+                   for c, *rs in got)
+    return ('<div class="table-wrap"><table class="cs-table"><thead><tr>' + th("s9.g1", "物质", "Compound") + th("s9.g2", "母乳", "Human milk", True)
+            + th("s9.g3", "牛乳基配方奶粉（CMF）", "Cow-milk-based formula (CMF)", True) + th("s9.g4", "植物油基配方奶粉（POF）", "Plant-oil-based formula (POF)", True)
+            + "</tr></thead><tbody>" + body + "</tbody></table></div>")
 for f in ["hm_target_n303.csv", "cmf_sample_n10.csv", "pof_sample_n10.csv"]:
     assert (OUT / "data" / f).exists(), f
 dl = (f'<a href="data/hm_target_n303.csv" download>母乳 HM（n=303，目标）</a>、<a href="data/cmf_sample_n10.csv" download>牛乳基配方奶粉 CMF（n=10）</a>、<a href="data/pof_sample_n10.csv" download>植物油基配方奶粉 POF（n=10）</a>',
@@ -439,32 +428,29 @@ dl = (f'<a href="data/hm_target_n303.csv" download>母乳 HM（n=303，目标）
 FI_CMF, FI_POF = "../flavor-improver/?example=case-cmf", "../flavor-improver/?example=case-pof"
 section("step9", "s9.h", "第 9 步　风味改良", "Step 9. Flavor improvement", qa("s9",
     "婴儿配方奶粉与母乳的气味差距在哪里？应朝哪个方向改良？", "Where does the odor of infant formula differ from that of human milk, and in which direction should it be improved?",
-    f'乳品风味改良的“我的 GC-MS 数据”，点击直接载入{a(FI_CMF, "母乳对比 CMF")} 或{a(FI_POF, "母乳对比 POF")}。输入是{FC_WHO[0]}各类样品的平均相对含量，按工具的 CSV 格式整理（{dl[0]}，均可下载）；母乳为目标，两类配方奶粉分别作为当前样品；阈值为“作者课题组取值”（写在 CSV 中），与课题组 27 个关键风味物质的阈值完全一致。这些数据与 {C4ZH}的数据使用同一台仪器（Agilent 8890B）和同一种萃取头（DVB/CAR/PDMS）测得。',
-    f'The “my GC-MS data” mode of the dairy flavor improver; one click loads {a(FI_CMF, "human milk vs CMF")} or {a(FI_POF, "human milk vs POF")}. The input is the mean relative content of each sample group from {FC_WHO[1]}, arranged in the tool\'s CSV format (download: {dl[1]}); human milk is the target and each formula type in turn the current sample; thresholds are the author group values (given in the CSVs), identical to the group\'s thresholds for its 27 key flavor compounds. These data were measured with the same instrument (Agilent 8890B) and the same fibre (DVB/CAR/PDMS) as the data of {C4EN}.') + [
+    f'乳品风味改良的“我的 GC-MS 数据”，点击直接载入{a(FI_CMF, "母乳对比 CMF")} 或{a(FI_POF, "母乳对比 POF")}。输入是{FC_WHO[0]}各类样品的平均相对含量，按工具的 CSV 格式整理（{dl[0]}，均可下载）；母乳为目标，两类配方奶粉分别作为当前样品；阈值为“作者课题组取值”（写在 CSV 中），与课题组论文所用阈值完全一致。这些数据与 {C4ZH}的数据使用同一台仪器（Agilent 8890B）和同一种萃取头（DVB/CAR/PDMS）测得。',
+    f'The “my GC-MS data” mode of the dairy flavor improver; one click loads {a(FI_CMF, "human milk vs CMF")} or {a(FI_POF, "human milk vs POF")}. The input is the mean relative content of each sample group from {FC_WHO[1]}, arranged in the tool\'s CSV format (download: {dl[1]}); human milk is the target and each formula type in turn the current sample; thresholds are the author group values (given in the CSVs), identical to the thresholds used in the group\'s paper. These data were measured with the same instrument (Agilent 8890B) and the same fibre (DVB/CAR/PDMS) as the data of {C4EN}.') + [
     h3("s9.h3a", "母乳的 ROAV：工具与课题组计算值对照", "Human milk ROAV: tool and author group values side by side"),
     tbl9,
     p("s9.r1", "课题组逐个样品计算 ROAV 再求平均，工具用平均含量计算，所以数值不同（工具中最大值固定为 100），只比较排序。主要物质排序一致：前 6 位（(E,E)-2,4-壬二烯醛、1-辛烯-3-酮、1-庚烯-3-酮、己醛、(E)-2-壬烯醛、壬醛）和第 11~13 位完全相同。例外有两对相邻物质互换：(E)-2-辛烯醛与辛醛（第 7、8 位），(E)-2-癸烯醛与 (E,Z)-2,4-癸二烯醛（第 9、10 位）。工具算出 ROAV ≥ 1 的物质比课题组多 3 个：(E,E)-2,4-癸二烯醛和 2,3-辛二酮（课题组计算值都小于 1），以及 1-辛烯-3-醇（课题组的母乳结果中未列）。",
       "The author group computes ROAV for each sample and then averages; the tool computes it from the mean contents, so the values differ (the tool fixes the largest at 100) and only the ranks are compared. The main compounds rank the same: the top 6 ((E,E)-2,4-nonadienal, 1-octen-3-one, 1-hepten-3-one, hexanal, (E)-2-nonenal, nonanal) and ranks 11 to 13 are identical. The exceptions are two swapped neighbouring pairs: (E)-2-octenal and octanal (ranks 7 and 8), and (E)-2-decenal and (E,Z)-2,4-decadienal (ranks 9 and 10). The tool finds 3 more compounds with ROAV ≥ 1 than the author group: (E,E)-2,4-decadienal and 2,3-octanedione (both below 1 in the group's values) and 1-octen-3-ol (not listed in the group's human milk results)."),
     h3("s9.h3b", "配方奶粉与母乳的气味差距", "Odor gaps between formula and human milk"),
     p("s9.scope", "这一步只比较挥发性物质，也就是气味；滋味成分（乳糖、游离谷氨酸等）没有纳入。", "This step compares volatile compounds only, that is, odor; taste components (lactose, free glutamic acid and others) are not included."),
-    fig("improver-cmf", "s9.fig", "牛乳基配方奶粉（实线）与母乳（虚线）的气味轮廓，母乳 / 奶粉 12 维视图。轮廓由模型预测的气味概率乘以“提升度”计算得到，提升度会放大罕见描述词，这不是感官评价数据；“鱼腥”“金属”等轴偏高不代表母乳闻起来主要是这些气味。", "Odor profiles of cow-milk-based formula (solid) and human milk (dashed), human milk / formula 12-dimension view. The profiles are calculated from odor probabilities predicted by the model, multiplied by the “lift”, which inflates rare descriptors; they are not sensory data. High values on axes such as “fishy” or “metallic” do not mean that human milk mainly smells of these.",
-        "s9.alt", "乳品风味改良中 CMF 与母乳的雷达图截图", "Radar chart screenshot of CMF against human milk in the dairy flavor improver"),
-    p("s9.rule", "下面两张表只列至少一边 ROAV ≥ 1 的物质，分两类：一边检出、另一边未检出的；两边都检出、ROAV 相差 2 倍及以上的。",
-      "The two tables list only compounds with ROAV ≥ 1 on at least one side, in two classes: detected on one side only; and detected on both sides with ROAV values that differ 2-fold or more."),
-    p("s9.r2", "<b>牛乳基配方奶粉（CMF）与母乳：</b>", "<b>Cow-milk-based formula (CMF) and human milk:</b>"),
-    gap_table("CMF"),
-    p("s9.r3", "<b>植物油基配方奶粉（POF）与母乳：</b>", "<b>Plant-oil-based formula (POF) and human milk:</b>"),
-    gap_table("POF"),
-    p("s9.i1", "<b>解读：</b>两类配方奶粉与母乳的差异方向相近：母乳中 (E)-2-壬烯醛、1-庚烯-3-酮和 1-辛烯-3-酮的贡献更大。这与课题组的结论一致：母乳的风味物质以不饱和醛、酮为主，其中 1-庚烯-3-酮和 1-辛烯-3-酮常被描述为金属味（1-辛烯-3-酮：蘑菇、金属）。配方奶粉中二甲基二硫和二甲基三硫更高，课题组认为它们带来洋葱、大蒜样气味，通常由甲硫氨酸的 Strecker 降解产生。对母乳中更高的物质，工具只给方向、不给添加量，并提示婴幼儿配方食品不得加香，只能从原料、工艺和前体调整；配方奶粉中更高的物质需要从原料或工艺方向降低（如控制氧化、热处理和储存条件）。",
-      "<b>Interpretation:</b> both formula types differ from human milk in a similar direction: (E)-2-nonenal, 1-hepten-3-one and 1-octen-3-one contribute more in human milk. This agrees with the author group's conclusion: the flavor compounds of human milk are dominated by unsaturated aldehydes and ketones, and 1-hepten-3-one and 1-octen-3-one are often described as metallic (1-octen-3-one: mushroom, metal). Dimethyl disulfide and dimethyl trisulfide are higher in formula; the group links them to onion- and garlic-like notes, typically formed by Strecker degradation of methionine. For compounds higher in human milk the tool gives directions only, no amounts, and notes that infant formula must not contain added flavorings, so only raw materials, processing and precursors can change; compounds higher in formula have to be lowered through raw materials or processing (for example oxidation control, heat treatment and storage)."),
-    p("s9.i3", "母乳中贡献更大的 (E)-2-壬烯醛、1-辛烯-3-酮等也是配方奶粉氧化异味的标志物，因此改良不是让奶粉多氧化。应先降低配方奶粉特有的热加工产物（二甲基二硫、二甲基三硫，以及脂质受热生成的甲基酮 2-庚酮）；母乳一侧的差距是否需要缩小、缩小多少，需要婴儿接受度的数据来判断。",
-      "(E)-2-Nonenal, 1-octen-3-one and others that contribute more in human milk are also markers of oxidized off-flavor in formula, so improving formula does not mean letting it oxidize more. The first step is to lower the heat-processing products specific to formula (dimethyl disulfide, dimethyl trisulfide, and the methyl ketone 2-heptanone formed when lipids are heated). Whether the gaps on the human milk side need to be narrowed, and by how much, has to be judged from data on infant acceptance."),
+    p("s9.rule", "下表列出在任一样品中排进前 10 的物质，数字是它在该样品中按 ROAV 排的名次。ROAV 只能比较同一样品内的贡献大小，所以这里比排名，不比倍数。",
+      "The table lists the compounds that rank in the top 10 by ROAV in at least one sample; the numbers are their ranks within each sample. ROAV compares contributions only within one sample, so the table compares ranks, not ratios."),
+    rank_table(),
+    p("s9.note", "* 这两个物质的阈值文献值差别很大，本页用课题组取值（1 和 0.3 μg/kg，依次为 2-庚酮和二甲基二硫）；换用本站工具的默认值（140 和 12 μg/kg），它们的 ROAV 都低于 1。",
+      "* Literature thresholds for these two compounds differ widely. This page uses the author group values (1 and 0.3 μg/kg for 2-heptanone and dimethyl disulfide); with the default values of the site\'s tools (140 and 12 μg/kg), their ROAV falls below 1.", "small"),
+    p("s9.i1", "<b>解读：</b>两类配方奶粉与母乳的差异方向相近：1-辛烯-3-酮和 1-庚烯-3-酮在母乳中排名更靠前，(E)-2-壬烯醛只在母乳中检出。这与课题组的结论一致：母乳的风味物质以不饱和醛、酮为主，其中 1-庚烯-3-酮和 1-辛烯-3-酮常被描述为金属味（1-辛烯-3-酮：蘑菇、金属），和感官评价中母乳金属味更突出、配方奶粉金属味较弱相对应。二甲基三硫和二甲基二硫只在配方奶粉中检出，课题组认为它们带来洋葱、大蒜样气味，通常由甲硫氨酸的 Strecker 降解产生。对母乳中更高的物质，工具只给方向、不给添加量，并提示婴幼儿配方食品不得加香，只能从原料、工艺和前体调整；配方奶粉中更高的物质需要从原料或工艺方向降低（如控制氧化、热处理和储存条件）。",
+      "<b>Interpretation:</b> both formula types differ from human milk in a similar direction: 1-octen-3-one and 1-hepten-3-one rank higher in human milk, and (E)-2-nonenal is detected only in human milk. This agrees with the author group's conclusion: the flavor compounds of human milk are dominated by unsaturated aldehydes and ketones, and 1-hepten-3-one and 1-octen-3-one are often described as metallic (1-octen-3-one: mushroom, metal). It also matches the sensory result, where the metallic note is more pronounced in human milk and weak in formula. Dimethyl trisulfide and dimethyl disulfide are detected only in formula; the group links them to onion- and garlic-like notes, typically formed by Strecker degradation of methionine. For compounds higher in human milk the tool gives directions only, no amounts, and notes that infant formula must not contain added flavorings, so only raw materials, processing and precursors can change; compounds higher in formula have to be lowered through raw materials or processing (for example oxidation control, heat treatment and storage)."),
+    p("s9.i3", "母乳中贡献更大的 (E)-2-壬烯醛、1-辛烯-3-酮等也是配方奶粉氧化异味的标志物，因此改良不是让奶粉多氧化。应先降低配方奶粉特有的热加工产物，重点是二甲基三硫；母乳一侧的差距是否需要缩小、缩小多少，需要婴儿接受度的数据来判断。",
+      "(E)-2-Nonenal, 1-octen-3-one and others that contribute more in human milk are also markers of oxidized off-flavor in formula, so improving formula does not mean letting it oxidize more. The first step is to lower the heat-processing products specific to formula, above all dimethyl trisulfide. Whether the gaps on the human milk side need to be narrowed, and by how much, has to be judged from data on infant acceptance."),
     p("s9.i4", f"<b>酸类：</b>酸类占母乳挥发物的 {ACID['HM']}%，远高于 CMF 的 {ACID['CMF']}% 和 POF 的 {ACID['POF']}%。这一差别可能与母乳自带的脂肪酶及样品保存有关：母乳样品未经加热，经干冰运输、−80 °C 冻存，脂肪酶可水解甘油三酯、释放游离脂肪酸；配方奶粉经过热处理，酶已失活。",
       f"<b>Acids:</b> acids make up {ACID['HM']}% of the volatiles of human milk, far more than in CMF ({ACID['CMF']}%) and POF ({ACID['POF']}%). This may be related to the lipase of human milk and to sample storage: the human milk samples were not heated, only transported on dry ice and stored at −80 °C, and lipase can release free fatty acids from triglycerides; formula has been heat-treated, which inactivates the enzyme."),
     p("s9.i2", "<b>脂质来源（课题组数据）：</b>10 个 CMF 都含生牛乳；OPO（1,3-二油酸-2-棕榈酸甘油三酯）见于 6 个 CMF 和 5 个 POF；POF 的脂质来源中没有生牛乳或稀奶油，主要是 OPO 和植物油（大豆油、葵花籽油、椰子油、菜籽油、棕榈油等），其中 2 个另加 DHA。课题组指出，CMF 和 POF 因组成不同而香气不同。",
       "<b>Lipid sources (author group data):</b> all 10 CMF contain raw cow's milk; OPO (1,3-dioleoyl-2-palmitoyl glycerol) appears in 6 CMF and 5 POF; the lipid sources of POF include no raw cow's milk or cream and are mainly OPO and vegetable oils (soybean, sunflower, coconut, rapeseed, palm and others), 2 of them with added DHA. The author group notes that CMF and POF differ in aroma because their composition differs."),
-    lim("s9", "输入是每类样品的平均值，丢失了样品间的差异，配方奶粉每类只有 10 个样品；ROAV 是半定量结果，以各自样品中贡献最大的物质为 100（母乳和 CMF 是 (E,E)-2,4-壬二烯醛，POF 是己醛），因此倍数只作参考。工具页面用贡献占比之差判断高低，会受物质数目影响，本页改用 ROAV 的倍数。这一步只给方向，不给添加量。",
-        "The input is the mean of each group, which loses the variation between samples, and each formula group has only 10 samples; ROAV is semi-quantitative and relative to the largest contributor of each sample ((E,E)-2,4-nonadienal in human milk and CMF, hexanal in POF), so the ratios are only a guide. The tool page itself judges by differences in contribution share, which depend on how many compounds each side has; this page uses ROAV ratios instead. This step gives directions only, no amounts."),
+    lim("s9", "输入是每类样品的平均值，丢失了样品间的差异，配方奶粉每类只有 10 个样品；ROAV 是半定量结果，以各自样品中贡献最大的物质为 100（母乳和 CMF 是 (E,E)-2,4-壬二烯醛，POF 是己醛），因此本页只比较排名。工具页面用贡献占比之差判断高低，会受物质数目影响。这一步只给方向，不给添加量。",
+        "The input is the mean of each group, which loses the variation between samples, and each formula group has only 10 samples; ROAV is semi-quantitative and relative to the largest contributor of each sample ((E,E)-2,4-nonadienal in human milk and CMF, hexanal in POF), so this page compares ranks only. The tool page itself judges by differences in contribution share, which depend on how many compounds each side has. This step gives directions only, no amounts."),
 ])
 
 # 10 summary
@@ -485,7 +471,7 @@ tbl10 = ('<div class="table-wrap"><table class="cs-table"><thead><tr>' + th("s10
          + "</tr></thead><tbody>" + "".join(r10) + "</tbody></table></div>")
 src = [
     ("s10.d1", f"样品与关键风味物质：{P4ZH}，补充材料 Table S1、Table 1、Table 2；样品 {SAMPLE} 为 {C4ZH}中编号 {SAMPLE_NO}。", f"Sample and key flavor compounds: {P4EN}, Supplementary Table S1, Table 1 and Table 2; sample {SAMPLE} is number {SAMPLE_NO} in {C4EN}."),
-    ("s10.d2", f"婴儿配方奶粉与 303 份母乳：{FC_DATA[0]}。", f"Infant formula and 303 human milk samples: {FC_DATA[1]}."),
+    ("s10.d2", f"感官评价、婴儿配方奶粉与 303 份母乳：{FC_DATA[0]}。", f"Sensory evaluation, infant formula and 303 human milk samples: {FC_DATA[1]}."),
     ("s10.d8", "母乳风味与日后偏好：Mennella JA, Jagnow CP, Beauchamp GK. Prenatal and postnatal flavor learning by human infants. <i>Pediatrics</i> 2001, 107(6): e88, " + doi("10.1542/peds.107.6.e88") + "。", "Flavor in human milk and later preferences: Mennella JA, Jagnow CP, Beauchamp GK. Prenatal and postnatal flavor learning by human infants. <i>Pediatrics</i> 2001, 107(6): e88, " + doi("10.1542/peds.107.6.e88") + "."),
     ("s10.d3", "阈值：van Gemert（2011）<i>Odour Thresholds</i>，作者课题组取值。", "Thresholds: L.J. van Gemert (2011) <i>Odour Thresholds</i>, author group values."),
     ("s10.d7", f"气味描述：{FLAVORNET}（Acree &amp; Arn，flavornet.org）。", f"Odor descriptors: {FLAVORNET} (Acree &amp; Arn, flavornet.org)."),
@@ -510,9 +496,9 @@ T("case.sub", "以一份母乳样品的 GC-MS 原始报告为起点，依次使�
 toc_items = [("background", "s0.h"), ("step1", "s1.h"), ("step2", "s2.h"), ("step3", "s3.h"), ("step4", "s4.h"), ("step5", "s5.h"),
              ("step6", "s6.h"), ("step7", "s7.h"), ("step8", "s8.h"), ("step9", "s9.h"), ("summary", "s10.h")]
 concl = "\n".join("        " + p(k, z, e, tag="li") for k, z, e in [
-    ("case.c1", "母乳的关键风味物质以不饱和醛、酮为主。", "The key flavor compounds of human milk are mainly unsaturated aldehydes and ketones."),
-    ("case.c2", "婴儿配方奶粉不得加香，改良只能从前体、原料和工艺入手。", "Infant formula must not contain added flavorings, so it can only be improved through precursors, raw materials and processing."),
-    ("case.c3", "与母乳相比，配方奶粉的差距一是缺少部分母乳特有的醛酮，二是多出热加工带来的含硫物质和甲基酮。", "Compared with human milk, formula lacks some aldehydes and ketones specific to human milk, and has extra sulfur compounds and methyl ketones from heat processing.")])
+    ("case.c1", "与其他乳品相比，母乳的金属味、鱼腥味和油脂味更突出；它的关键风味物质以不饱和醛、酮为主。", "Compared with other milks, human milk has more pronounced metallic, fishy and fatty notes. Its key flavor compounds are mainly unsaturated aldehydes and ketones."),
+    ("case.c3", "与母乳相比，婴儿配方奶粉中 1-辛烯-3-酮（蘑菇、金属味）的贡献较低，没有检出 (E)-2-壬烯醛（黄瓜、脂肪味），热加工产生的二甲基三硫（洋葱、大蒜味）贡献突出。", "Compared with human milk, infant formula has a lower contribution from 1-octen-3-one (mushroom, metallic), no detected (E)-2-nonenal (cucumber, fatty), and a prominent contribution from dimethyl trisulfide formed by heat processing (onion, garlic)."),
+    ("case.c2", "婴儿配方奶粉不得加香，改良只能从前体、原料和工艺入手。", "Infant formula must not contain added flavorings, so it can only be improved through precursors, raw materials and processing.")])
 toc = "\n".join(f'      <a href="#{i}" data-i18n="{k}">{zh[k]}</a>' for i, k in toc_items)
 
 desc = "A worked example: one human milk GC-MS report taken through the site's seven tools, from key flavor compounds to the flavor gaps between infant formula and human milk."

@@ -51,11 +51,11 @@
 
     SITE.renderDirectory(document.getElementById("dir-list"), "");
 
-    // newest first; within a year, the paper added later to profile.json comes first
-    const papers = [...(profile.papers || [])].reverse().sort((a, b) => (+b.year || 0) - (+a.year || 0));
+    // accepted (no year yet) first, then newest first; within a year, the paper added later to profile.json comes first
+    const papers = [...(profile.papers || [])].reverse().sort((a, b) => (b.status ? 1 : 0) - (a.status ? 1 : 0) || (+b.year || 0) - (+a.year || 0));
     document.getElementById("paper-list").innerHTML = papers.map(p =>
       "<li>" + esc(p.title) + '<br><span class="venue"><i>' + esc(p.venue) + "</i>" + (p.year ? " " + esc(p.year) : "") + (p.pages ? ", " + esc(p.pages) : "") +
-        " · " + esc(t("home.first_author")) + SITE.doiLink(p) + "</span></li>"
+        (p.status ? " · " + esc(I18N.pick(p.status)) : "") + " · " + esc(t("home.first_author")) + SITE.doiLink(p) + "</span></li>"
     ).join("");
     // copy button after each DOI link (copies the DOI itself, without "doi:")
     document.querySelectorAll("#paper-list li").forEach((li, i) => {
