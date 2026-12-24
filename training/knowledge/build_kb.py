@@ -159,6 +159,13 @@ DAIRY_ZH = {
     "Cow milk, pasteurized, vitamin A + D added, 1% fat": "巴氏杀菌牛乳（添加维生素 A、D，脂肪 1%）",
     "Cow milk, pasteurized, vitamin A + D added, 2% fat": "巴氏杀菌牛乳（添加维生素 A、D，脂肪 2%）",
     "Cow milk, pasteurized, vitamin D added, 3.25% fat": "巴氏杀菌牛乳（添加维生素 D，脂肪 3.25%）",
+    # foods with key flavor compound data (Dunkel 2014) and common foods, user list round 7 (2026-12-24)
+    "beer": "啤酒", "wine (red and white)": "葡萄酒", "Gewuerztraminer wine": "琼瑶浆葡萄酒", "Scheurebe wine": "施埃博葡萄酒",
+    "spirits (whisky, brandy, cognac)": "烈酒", "oak-aged beverages": "橡木桶陈酿酒",
+    "alcoholic beverages (beer, wine, spirits)": "酒精饮料", "orange juice": "橙汁", "grapefruit juice": "葡萄柚汁",
+    "apple juice": "苹果汁", "strawberry": "草莓", "pineapple": "菠萝", "hops": "啤酒花", "garlic": "大蒜", "onion": "洋葱",
+    "Coffee": "咖啡", "Tea": "茶", "Cocoa": "可可", "Beef": "牛肉", "Pork": "猪肉", "Chicken": "鸡肉", "Bread": "面包",
+    "Rice": "大米", "Soybean": "大豆", "Peanut": "花生",
 }
 
 

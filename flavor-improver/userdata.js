@@ -20,7 +20,10 @@ window.UserMode = (function () {
   // written to browser storage while it is shown: the visitor's saved sample and target, threshold edits, view and
   // judgement rules stay as they are and come back with "Back to my data". Threshold edits made in the temporary view
   // apply to it only (temp.thr); the example's own thresholds (the CSV values) are used otherwise.
-  let temp = null;   // {recs: {sample, target}, thr: {}}
+  let temp = null;   // {recs: {sample, target}, thr: {}, auto}
+  // With no saved data of their own, visitors first see the case page example (CMF against human milk) as a
+  // temporary view (auto: true), with a note and "Use my own data"; it is loaded after the page is shown.
+  let autoTried = false;
   const ACCENT = "#0f6e6e", ACCENT_FILL = "rgba(15, 110, 110, .12)", INK = "#1f2328", GRID = "#e4e1da";
   let radar = null;
 
@@ -40,8 +43,10 @@ window.UserMode = (function () {
     area.addEventListener("click", onClick);
     window.addEventListener("storage", e => { if (e.key === FlavorHandoff.KEY) { readSlots(); render(); } });
     $("user-temp-back").addEventListener("click", leaveTemp);
+    $("user-auto-own").addEventListener("click", leaveTemp);
+    mergeNo = [$("user-merge-box").querySelector("h3").dataset.no, $("user-cmp").querySelector("h3").dataset.no];
     const ex = new URLSearchParams(location.search).get("example");
-    if (CASE_EXAMPLES[ex]) loadExample(ex);
+    if (CASE_EXAMPLES[ex]) { autoTried = true; loadExample(ex); }   // case page link: no automatic example
   }
 
   /** The visitor's saved settings: threshold edits, profile view, judgement rules. */
@@ -61,6 +66,7 @@ window.UserMode = (function () {
     state.msg = {};
     loadSettings();
     $("user-temp").hidden = true;
+    $("user-auto").hidden = true;
     try {
       const u = new URL(location.href);
       u.searchParams.delete("example");
@@ -176,7 +182,33 @@ window.UserMode = (function () {
     return Intensity.link(r.cas ? Intensity.byCas(r.cas) : Intensity.byName(r.label));
   }
 
+  // the visitor has a sample or target of their own in this browser (saved, or kept in memory when storage is off)
+  function hasOwnData() {
+    const recs = temp ? temp.saved || {} : state.recs;
+    return FlavorHandoff.SLOTS.some(s => FlavorHandoff.get(s) || (recs[s] && recs[s]._local));
+  }
+
+  // The data check: for the visitor's own data open and before the comparison (conflicts are settled there first);
+  // for an example folded and after the comparison table and radar. The two section numbers follow the order.
+  let mergeNo = null, mergeFolded = null;
+  function placeMerge() {
+    const fold = !!temp;
+    if (fold === mergeFolded) return;
+    mergeFolded = fold;
+    const box = $("user-merge-box"), cmp = $("user-cmp");
+    if (fold) cmp.after(box); else cmp.before(box);
+    box.open = !fold;
+    const [a, b] = mergeNo;
+    box.querySelector("h3").dataset.no = fold ? b : a;
+    cmp.querySelector("h3").dataset.no = fold ? a : b;
+  }
+
   function render() {
+    if (!autoTried && !temp && !hasOwnData()) {
+      autoTried = true;
+      loadExample("case-cmf", true).catch(() => { /* the empty slots stay */ });
+    }
+    placeMerge();
     if (I18N.lang === "zh") loadKbZh();
     if (window.Intensity && !Intensity.ready) Intensity.load().then(() => { if (FL) renderMerge(); }, () => { /* no links */ });
     readSlots();
@@ -267,6 +299,7 @@ window.UserMode = (function () {
         ' <button type="button" class="btn-sm" id="user-pred-clear">' + esc(t("user.pred_clear")) + "</button></p>";
     }
     box.innerHTML = h;
+    I18N.nobr(box);   // no single word on the last line (assets/i18n.js NOBR_END)
     renderAnalysis(m);
   }
 
@@ -317,6 +350,7 @@ window.UserMode = (function () {
     radar.update();
     $("user-radar-note").textContent = t(state.view === "all" ? "user.radar_note_all" : "user.radar_note", { n: A.used, score: sc }) +
       (A.cos != null ? " " + t("user.cos", { cos: A.cos.toFixed(3) }) : " " + t("user.cos_none"));
+    I18N.nobr($("user-radar-note"));
 
     // gap table
     const vecText = r => (r.vec ? topLabels(r.vec.p, 3) : t("user.vec_none"));
@@ -363,6 +397,7 @@ window.UserMode = (function () {
     if (R.unmeasured.length) h += '<p class="small">' + esc(t("user.rec_unmeasured", { list: R.unmeasured.map(u => nm(u.row)).join(t("ref.list_sep")) })) + "</p>";
     if (A.higherSample.length) h += '<p class="small">' + esc(t("user.rec_lower", { list: A.higherSample.map(g => nm(g.row)).join(t("ref.list_sep")) })) + "</p>";
     $("user-rec").innerHTML = h;
+    I18N.nobr($("user-rec"));
   }
 
   // ---------- settings dialog: the "higher on one side" rule ----------
@@ -440,7 +475,7 @@ window.UserMode = (function () {
     "case-pof": { sample: "../case/data/pof_sample_n10.csv", target: "../case/data/hm_target_n303.csv", label: "user.case_pof" },
   };
 
-  async function loadExample(caseId) {
+  async function loadExample(caseId, auto) {
     const ex = CASE_EXAMPLES[caseId];
     const files = ex || { sample: "examples/userdata_sample_formula1.csv", target: "examples/userdata_target_humanmilk_A1.csv" };
     const recs = {};
@@ -452,8 +487,10 @@ window.UserMode = (function () {
       recs[slot] = rec;
     }
     if (ex) {
-      temp = { recs, thr: {}, saved: temp ? temp.saved : state.recs };   // saved: in-memory records (storage off) to restore
-      $("user-temp").hidden = false;
+      if (auto && (temp || hasOwnData())) return;   // the visitor chose something else meanwhile
+      temp = { recs, thr: {}, saved: temp ? temp.saved : state.recs, auto: !!auto };   // saved: in-memory records (storage off) to restore
+      $("user-temp").hidden = !!auto;
+      $("user-auto").hidden = !auto;
     } else {
       if (temp) leaveTemp();
       for (const slot of ["sample", "target"])

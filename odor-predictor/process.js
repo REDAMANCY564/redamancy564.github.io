@@ -23,7 +23,7 @@
   const NS = "http://www.w3.org/2000/svg";
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const H = 256;
-  const PICKER = ["diacetyl", "vanillin", "delta-decalactone", "2-acetyl-1-pyrroline", "methanethiol"];
+  const PICKER = ["vanillin", "diacetyl", "delta-decalactone", "2-acetyl-1-pyrroline", "methanethiol"];
   const STEPS = ["input", "embed", "layer1", "layer2", "layer3", "pool", "out"];
   const ELEMENTS = ["C", "N", "O", "S", "F", "Cl", "Br", "I", "P", "?"];
   const BOND_KEYS = ["single", "double", "triple", "aromatic", "other"];
@@ -739,7 +739,7 @@
   // page stored. Without them (opened directly) the visitor goes to the tool page first.
   const params = new URLSearchParams(location.search);
   const q = params.get("q");
-  let handed = null, first = "diacetyl";
+  let handed = null, first = "vanillin";   // default molecule (round 7)
   if (q) {
     const pre = index.find(x => x.smiles === q);
     if (pre) first = pre.id;

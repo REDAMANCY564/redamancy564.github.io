@@ -2,7 +2,7 @@
 
 Outputs:
   model/labels.json            output order with en/zh names (zh reviewed by the user)
-  data/presets.json            13 dairy-related presets: deployed-model probabilities,
+  data/presets.json            12 dairy-related presets: deployed-model probabilities,
                                train-split-only model probabilities, dataset labels
   tests/parity_fixtures.json   for tests/parity.html:
                                - "featurize": standardized SMILES -> Python X, A, raw

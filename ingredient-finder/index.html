@@ -119,7 +119,7 @@
 
       <!-- Mode A -->
       <div id="panel-a" role="tabpanel" aria-labelledby="tab-a">
-        <p class="small ex-list" id="presets-a" style="margin-top:10px" data-snap="presets-a"><span class="muted" data-i18n="a.presets">示例：</span> <button type="button" class="linklike">奶油 + 黄油 + 甜香</button><button type="button" class="linklike">椰子 + 奶油</button><button type="button" class="linklike">焦糖 + 坚果</button><button type="button" class="linklike">牛奶香 + 脂肪</button><button type="button" class="linklike">果香 + 青香</button></p>
+        <p class="small ex-list" id="presets-a" style="margin-top:10px" data-snap="presets-a"><span class="muted" data-i18n="a.presets">示例：</span> <button type="button" class="linklike">肉香 + 烘烤</button><button type="button" class="linklike">咖啡 + 烘烤</button><button type="button" class="linklike">可可 + 坚果</button><button type="button" class="linklike">热带水果 + 硫味</button><button type="button" class="linklike">奶油 + 黄油 + 甜香</button><button type="button" class="linklike">椰子 + 奶油</button><button type="button" class="linklike">焦糖 + 坚果</button><button type="button" class="linklike">牛奶香 + 脂肪</button><button type="button" class="linklike">果香 + 青香</button></p>
 
         <div class="card" style="margin-top:14px">
           <label class="field" for="label-filter" data-i18n="a.pick_label">添加气味描述词</label>
@@ -168,6 +168,7 @@
             <div class="suggest hidden" id="b-suggest" role="listbox"></div>
           </div>
           <p class="small status" id="b-status" aria-live="polite"></p>
+          <div class="zh-choices small" id="b-choices" hidden></div>
           <div class="filters small"><label class="reg-filter" for="fb-reg"><span data-i18n="f.reg">只看在所选地区许可的分子：</span> <select id="fb-reg"><option value="" data-i18n="f.reg.any">不限</option><option value="eu" data-i18n="f.reg.eu">欧盟</option><option value="cn" data-i18n="f.reg.cn">中国</option><option value="us" data-i18n="f.reg.us">美国</option><option value="both" data-i18n="f.reg.both">欧盟和中国都许可</option><option value="all3" data-i18n="f.reg.all3">三地都许可</option></select></label></div>
         </form>
 
@@ -202,6 +203,7 @@
   <script src="../assets/projects.js?v=20261224a" defer></script>
   <script src="../assets/intensity.js?v=20261224a" defer></script>
   <script src="../assets/regulatory.js?v=20261224a" defer></script>
+  <script src="../assets/zh-names.js?v=20261224a" defer></script>
   <script src="finder.js?v=20261224a" defer></script>
   <script src="app.js?v=20261224a" defer></script>
 </body>

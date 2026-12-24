@@ -33,12 +33,13 @@
 
   // ---- state ----
   const thrOverride = {};              // compound -> ug/kg (only modified ones)
-  // Three modes, chosen with the buttons above the demo (?mode=ref / ?mode=user open the other two):
-  // Bayesian optimization demo on a dairy base, example 5 (reference.js), the visitor's own data (userdata.js)
-  // ?example=case-cmf / ?example=case-pof (links from the case page /case/, step 9) open "my GC-MS data" with the
-  // case CSVs loaded (userdata.js CASE_EXAMPLES)
+  // Three tabs, chosen with the buttons above the tool: "Sample comparison" (the visitor's own data, userdata.js; the
+  // default, ?mode=user), "Formula vs human milk" (reference.js, ?mode=ref) and the "Algorithm demo (Bayesian
+  // optimization)" on a dairy base (?mode=bo). ?example=case-cmf / ?example=case-pof (links from the case page /case/,
+  // step 9) open "Sample comparison" with the case CSVs loaded (userdata.js CASE_EXAMPLES)
   const startParams = new URLSearchParams(location.search);
-  const startMode = /^case-/.test(startParams.get("example") || "") ? "user" : startParams.get("mode");
+  const modeParam = startParams.get("mode");
+  const startMode = /^case-/.test(startParams.get("example") || "") ? "user" : ["bo", "ref", "user"].includes(modeParam) ? modeParam : "user";
   let preset = presets[0];
   let refMode = startMode === "ref";
   let userMode = startMode === "user";
@@ -149,7 +150,7 @@
   document.addEventListener("change", e => {
     const el = e.target;
     // example 5 inputs carry data-side; they are handled (and may already be re-rendered) by reference.js
-    // "my GC-MS data" inputs carry data-uthr and are handled by userdata.js
+    // "Sample comparison" inputs carry data-uthr and are handled by userdata.js
     if (!el.matches || !el.matches("input.thr") || el.dataset.side !== undefined || el.dataset.uthr !== undefined) return;
     const n = el.dataset.c;
     const v = Number(el.value);
@@ -416,12 +417,10 @@
     $("ref-area").hidden = !refMode;
     $("user-area").hidden = !userMode;
   }
-  if (refMode || userMode) {
-    renderPresetOptions();
-    showArea();
-    if (refMode) RefMode.render();
-    else UserMode.render();
-  }
+  renderPresetOptions();
+  showArea();
+  if (refMode) RefMode.render();
+  else if (userMode) UserMode.render();
   I18N.onChange(() => {
     if (refMode) RefMode.render();
     if (userMode) UserMode.render();

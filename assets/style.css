@@ -651,3 +651,12 @@ button.linklike.on { color: var(--text); font-weight: 600; text-decoration: none
 .case-kicker { display: block; font-size: .8125rem; color: var(--muted); }
 .case-title { display: block; font-weight: 600; font-size: 1.0625rem; margin: 2px 0 4px; }
 .case-desc { display: block; font-size: .9375rem; }
+
+/* Chinese-name search: names that contain the search text (assets/zh-names.js) */
+.zh-choices { margin: 8px 0 0; }
+.zh-choices p { margin: 0 0 4px; }
+.zh-choices ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.zh-choices button { min-height: 32px; text-align: left; }
+/* a failed search hides the previous result (odor and taste predictors) */
+.result-cleared .demo-grid, .result-cleared #mol-status, .result-cleared #reg-card, .result-cleared #kb-card,
+.result-cleared .result-part { display: none; }

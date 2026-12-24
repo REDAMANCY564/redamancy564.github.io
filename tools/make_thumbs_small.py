@@ -17,7 +17,7 @@ BOXES = {
     "gcms-interpreter": (175, 235, 415, 395),    # flavor profile radar under the ranking table
     "ingredient-finder": (10, 35, 310, 235),     # first result card: structure, name, predicted odor
     "odor-predictor": (90, 15, 330, 175),        # diacetyl with atom contributions and contribution chips
-    "flavor-improver": (300, 10, 552, 178),      # best score by number of trials (the optimization curve)
+    "flavor-improver": (105, 20, 495, 280),      # "Sample comparison": odor profiles of formula and human milk (radar)
     "odor-map": (0, 40, 330, 260),               # coloured clusters with region labels
     "taste-predictor": (265, 15, 565, 215),      # predicted taste bars
     "flavor-kb": (10, 15, 280, 195),             # food card with key odorant tags
