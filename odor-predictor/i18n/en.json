@@ -5,7 +5,7 @@
   "demo.select": "Or pick a preset molecule",
   "demo.select_placeholder": "(showing search result)",
   "search.label": "Search any molecule",
-  "search.placeholder": "Name, CAS number or SMILES",
+  "search.placeholder": "Chinese or English name, CAS number or SMILES",
   "search.button": "Predict",
   "search.examples": "Examples:",
   "search.loading_model": "Loading the model for the first time, this takes a few seconds...",

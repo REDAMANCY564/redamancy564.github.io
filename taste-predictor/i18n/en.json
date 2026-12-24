@@ -12,7 +12,7 @@
   "demo.select": "Or pick a dairy-related preset molecule",
   "demo.select_placeholder": "(showing search result)",
   "search.label": "Search any small molecule",
-  "search.placeholder": "Name, CAS number or SMILES",
+  "search.placeholder": "Chinese or English name, CAS number or SMILES",
   "search.button": "Predict",
   "search.examples": "Examples:",
   "search.loading_model": "Loading the prediction engine for the first time, this may take a few seconds...",

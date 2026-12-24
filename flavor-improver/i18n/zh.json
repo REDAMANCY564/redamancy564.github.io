@@ -236,6 +236,8 @@
   "user.slot_target": "目标",
   "user.slot_empty": "还没有数据。",
   "user.slot_info": "来源：{src}；{mode}；{n} 个物质有数值；{nf} 个目标未检出；保存于 {time}",
+  "user.slot_info_temp": "来源：{src}；{mode}；{n} 个物质有数值；{nf} 个目标未检出",
+  "user.own_title": "用自己的数据",
   "user.src_gcms": "GC-MS 风味解读",
   "user.src_csv": "上传的 CSV",
   "user.src_example": "示例数据",

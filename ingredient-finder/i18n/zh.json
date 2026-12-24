@@ -89,7 +89,7 @@
   "bg.vanillin": "天然香兰素来自香草兰豆荚，产量低：约 500 kg 豆荚只能得到 1 kg 香兰素，生产费时费力、成本高。全球香兰素产量中来自香草兰的不到 1%，其余主要由化学合成或木质素水解生产。",
   "src.vanillin": "出处：Gallage NJ, et al. Vanillin formation from ferulic acid in <i>Vanilla planifolia</i> is catalysed by a single enzyme. <i>Nature Communications</i> 2014, 5:4037. <a href=\"https://doi.org/10.1038/ncomms5037\" target=\"_blank\" rel=\"noopener\">doi:10.1038/ncomms5037</a>。",
   "b.search_label": "选择分子：输入名称在库中搜索，或直接输入 SMILES",
-  "b.search_ph": "如 vanillin 或 CC(=O)C(C)=O",
+  "b.search_ph": "如 香兰素、vanillin 或 CC(=O)C(C)=O",
   "b.go": "查找替代",
   "b.not_found": "库中没有找到“{q}”。可以输入该分子的 SMILES。",
   "b.invalid": "无法识别“{q}”：既不是库中的名称，也不是有效的 SMILES。",

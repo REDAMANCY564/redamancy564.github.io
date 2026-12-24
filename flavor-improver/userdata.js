@@ -191,6 +191,15 @@ window.UserMode = (function () {
   // The data check: for the visitor's own data open and before the comparison (conflicts are settled there first);
   // for an example folded and after the comparison table and radar. The two section numbers follow the order.
   let mergeNo = null, mergeFolded = null;
+  // "Use your own data": folded in an example view (also while the automatic example loads), opened again when
+  // the visitor leaves it; set only when that changes, so the visitor's own opening or closing is kept
+  let autoPending = false, ownFolded = null;
+  function placeOwn() {
+    const fold = !!temp || autoPending;
+    if (fold === ownFolded) return;
+    ownFolded = fold;
+    $("user-own-box").open = !fold;
+  }
   function placeMerge() {
     const fold = !!temp;
     if (fold === mergeFolded) return;
@@ -206,9 +215,12 @@ window.UserMode = (function () {
   function render() {
     if (!autoTried && !temp && !hasOwnData()) {
       autoTried = true;
-      loadExample("case-cmf", true).catch(() => { /* the empty slots stay */ });
+      autoPending = true;
+      loadExample("case-cmf", true).catch(() => { /* the empty slots stay */ })
+        .finally(() => { autoPending = false; placeOwn(); });
     }
     placeMerge();
+    placeOwn();
     if (I18N.lang === "zh") loadKbZh();
     if (window.Intensity && !Intensity.ready) Intensity.load().then(() => { if (FL) renderMerge(); }, () => { /* no links */ });
     readSlots();
@@ -228,7 +240,7 @@ window.UserMode = (function () {
       const head = "<h4>" + esc(t("user.slot_" + slot)) + "</h4>";
       const body = r
         ? '<p class="small" style="margin:0"><b>' + esc(r.name) + "</b></p><p class=\"small muted\" style=\"margin:2px 0 8px\">" +
-          esc(t("user.slot_info", { src: t("user.src_" + r.source), mode: r.mode === "oav" ? "OAV" : "ROAV", n: r.compounds.length,
+          esc(t(temp ? "user.slot_info_temp" : "user.slot_info", { src: t("user.src_" + r.source), mode: r.mode === "oav" ? "OAV" : "ROAV", n: r.compounds.length,
             nf: (r.notFound || []).length, time: new Date(r.savedAt).toLocaleString(I18N.lang === "zh" ? "zh-CN" : "en") })) + "</p>"
         : '<p class="small muted" style="margin:0 0 8px">' + esc(t("user.slot_empty")) + "</p>";
       const msg = state.msg[slot] ? '<p class="small ' + (state.msg[slot].err ? "error" : "") + '" style="margin:6px 0 0">' + esc(state.msg[slot].text) + "</p>" : "";
@@ -236,6 +248,7 @@ window.UserMode = (function () {
         '<div class="thr-tools"><label class="btn-sm file-btn">' + esc(t("user.upload")) +
         '<input type="file" accept=".csv,text/csv" data-upload="' + slot + '" hidden></label>' +
         (r ? '<button type="button" class="btn-sm" data-clear="' + slot + '">' + esc(t("user.clear")) + "</button>" : "") + "</div>" + msg;
+      I18N.nobr(el);
     });
   }
 

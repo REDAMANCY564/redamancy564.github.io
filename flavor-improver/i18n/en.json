@@ -236,6 +236,8 @@
   "user.slot_target": "Target",
   "user.slot_empty": "No data yet.",
   "user.slot_info": "Source: {src}; {mode}; {n} compounds with a value; {nf} targets not detected; saved {time}",
+  "user.slot_info_temp": "Source: {src}; {mode}; {n} compounds with a value; {nf} targets not detected",
+  "user.own_title": "Use your own data",
   "user.src_gcms": "GC-MS flavor interpreter",
   "user.src_csv": "uploaded CSV",
   "user.src_example": "example data",

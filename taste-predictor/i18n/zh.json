@@ -12,7 +12,7 @@
   "demo.select": "或者选择一个与乳品相关的预设分子",
   "demo.select_placeholder": "（当前显示搜索结果）",
   "search.label": "搜索任意小分子",
-  "search.placeholder": "输入英文名称、CAS 号或 SMILES",
+  "search.placeholder": "输入中文名、英文名、CAS 号或 SMILES",
   "search.button": "预测",
   "search.examples": "示例：",
   "search.loading_model": "首次使用需要加载预测引擎，可能需要几秒钟……",

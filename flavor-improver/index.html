@@ -50,6 +50,8 @@
     .user-merge-box > summary { cursor: pointer; list-style-position: outside; }
     .user-merge-box > summary h3 { display: inline; }
     .user-merge-box { margin: var(--sp-3) 0; }
+    .user-own-box { margin: var(--sp-3) 0; }
+    .user-own-box > summary { cursor: pointer; min-height: 44px; display: list-item; padding-top: 10px; }
     .user-req li { margin-bottom: 4px; }
     .user-table input.thr { width: 7.5em; }
     .user-table .smiles-in { width: 100%; min-width: 14em; max-width: none; padding: 4px 6px; font-size: .875rem; font-family: ui-monospace, Consolas, monospace; }
@@ -441,6 +443,9 @@
       <!-- Use my own data (PLAN-userdata.md): sample vs target from gcms-interpreter -->
       <div data-sec-scope id="user-area">
         <p class="note temp-note" id="user-auto" hidden><span data-i18n-html="user.auto_note">示例：牛乳基配方奶粉（当前样品）对比母乳（目标），数据来自<a href="../case/#step9">案例页</a>。</span> <button type="button" class="btn-sm" id="user-auto-own" data-i18n="user.auto_own">换成我的数据</button></p>
+        <!-- own data: folded in an example view, open otherwise (userdata.js placeMerge) -->
+        <details class="user-own-box" id="user-own-box" open>
+        <summary><b data-i18n="user.own_title">用自己的数据</b></summary>
         <p style="margin-top:12px" data-i18n-html="user.intro"><b>用自己的数据：</b>先在 <a href="../gcms-interpreter/"><span class="nobr">GC-MS</span> 风味解读</a>中分别处理当前样品（如自己的奶粉）和目标样品（如母乳），在“风味解读”一步点“作为当前样品发送”或“作为目标发送”；也可以把那里导出的排名 CSV 上传到下面。两份数据可以用不同的标准文件处理，本页按化合物合并。</p>
         <p class="small" data-i18n-html="user.privacy">数据只在你的浏览器中处理和保存，不会上传。只有当你在下面点击“从 PubChem 查结构”时，页面才会把缺少结构的物质的 CAS 号或名称发给 PubChem（不发送含量等数据）。</p>
         <details class="card user-req">
@@ -462,6 +467,7 @@
           <button type="button" class="btn-sm" id="user-example" data-i18n="user.example">载入示例数据</button>
           <span class="small muted" data-i18n="user.example_note">Zhang 等（2022）的奶粉样本 1（当前样品）和母乳样本 A1（目标），与“配方奶粉对比母乳”相同的已发表数据。</span>
         </div>
+        </details>
         <!-- the data check: open, before the comparison, for the visitor's own data; folded after it for an example (userdata.js) -->
         <details class="user-merge-box" id="user-merge-box" open>
           <summary><h3 class="sub-h" data-sec="1" data-i18n="user.merge_title" data-no="4.1">数据核对</h3></summary>
