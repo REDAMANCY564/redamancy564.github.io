@@ -48,7 +48,9 @@
 
   // The molecule currently shown. Presets come straight from presets.json;
   // search results have the same shape with source: "search".
-  let current = presets[0];
+  // default molecule: vanillin (first predicted descriptor: vanilla), round 7
+  const DEFAULT_ID = "vanillin";
+  let current = presets.find(p => p.id === DEFAULT_ID) || presets[0];
   let chart = null;
   let selected = current.top[0].label;  // descriptor whose atom contributions are shown
 
@@ -377,6 +379,8 @@
     current = presets.find(p => p.id === e.target.value) || presets[0];
     selected = current.top[0].label;
     setSearchStatus("");
+    clearResult(false);
+    ZhNames.renderChoices($("search-choices"), [], null);
     renderDemo();
   });
 
@@ -415,12 +419,34 @@
     return ok;
   }
 
+  // A failed search hides the previous molecule's result (shown again by the next result or preset)
+  function clearResult(cleared) {
+    $("demo").classList.toggle("result-cleared", cleared);
+  }
+
   async function runSearch(raw) {
     const q = raw.trim();
+    ZhNames.renderChoices($("search-choices"), [], null);
     if (!q) { setSearchStatus("err.empty", null, true); return; }
     const btn = $("search-btn");
     btn.disabled = true;
     try {
+      // Chinese names already on this site (assets/zh-names.js); none found: PubChem as before
+      let zh = null;
+      if (ZhNames.hasChinese(q)) {
+        setSearchStatus("zhn.loading", { q });
+        let r = null;
+        try { r = await ZhNames.lookup(q); } catch (err) { console.error(err); }
+        if (r && r.exact) zh = r.exact;
+        else if (r && r.partial.length) {
+          setSearchStatus("zhn.pick_status");
+          ZhNames.renderChoices($("search-choices"), r.partial, e => {
+            $("search-input").value = e.zh;
+            runSearch(e.zh);
+          });
+          return;
+        }
+      }
       setSearchStatus("search.loading_model");
       const [rd, session] = await Promise.all([rdkitReady(), getSession()]).catch(e => {
         console.error(e);
@@ -428,14 +454,17 @@
       });
 
       let smiles = q, title = null, cid = null;
-      const asSmiles = isLikelySmiles(rd, q);
-      if (!asSmiles) {
+      const asSmiles = !zh && isLikelySmiles(rd, q);
+      if (zh) {
+        smiles = zh.smiles;
+        title = ZhNames.label(zh);
+      } else if (!asSmiles) {
         setSearchStatus("search.resolving", { q });
         try {
           ({ smiles, title, cid } = await resolveName(q));
         } catch (e) {
           // Unknown input that looks like a (broken) SMILES rather than a name or CAS number
-          const looksLikeName = /[a-z]{3,}/.test(q) || /^\d{2,7}-\d{2}-\d$/.test(q);
+          const looksLikeName = /[a-z]{3,}/.test(q) || /^\d{2,7}-\d{2}-\d$/.test(q) || ZhNames.hasChinese(q);
           if (e.code === "not_found" && !looksLikeName) e.code = "invalid_smiles";
           throw e;
         }
@@ -473,10 +502,11 @@
         contrib: Object.fromEntries(order.map(j => [labels[j].id, contrib.map(c => c[j])])),
       };
       selected = current.top[0].label;
-      const keys = [asSmiles ? "search.done_smiles" : "search.done_name"];
+      const keys = [zh ? "zhn.done" : asSmiles ? "search.done_smiles" : "search.done_name"];
       if (fragmentsRemoved) keys.push("search.fragments");
       if (fromProcess) keys.push("search.to_process");
-      setSearchStatus(keys, { title, cid });
+      setSearchStatus(keys, { title, cid, zh: zh && zh.zh, en: zh && (zh.en || zh.smiles) });
+      clearResult(false);
       renderSelect();
       renderDemo();
       try {
@@ -489,6 +519,7 @@
         vars.el = vars.z.map(z => (rdkit ? elementSymbol(z) : z)).join(", ");
       }
       setSearchStatus("err." + code, vars, true);
+      clearResult(true);
       if (!e.code) console.error(e);
     } finally {
       btn.disabled = false;

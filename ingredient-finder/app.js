@@ -370,15 +370,33 @@
   $("b-form").addEventListener("submit", async e => {
     e.preventDefault();
     const q = $("b-input").value.trim();
+    ZhNames.renderChoices($("b-choices"), [], null);
     if (!q) return;
     B.preset = null;
     if (B.active >= 0 && B.suggest[B.active]) return queryLibrary(B.suggest[B.active].i);
     const exact = nameIndex.find(x => x.name === q.toLowerCase() || x.smiles === q);
     if (exact) return queryLibrary(exact.i);
+    // Chinese names already on this site (assets/zh-names.js): its structure, matched to the library by querySmiles
+    if (ZhNames.hasChinese(q)) {
+      B.suggest = [];
+      renderSuggest();
+      setStatusB("zhn.loading", { q });
+      let r = null;
+      try { r = await ZhNames.lookup(q); } catch (err) { console.error(err); }
+      if (r && r.exact) return querySmiles(r.exact.smiles);
+      if (r && r.partial.length) {
+        setStatusB("zhn.pick_status");
+        ZhNames.renderChoices($("b-choices"), r.partial, e => { $("b-input").value = e.zh; querySmiles(e.smiles); });
+        return;
+      }
+      setStatusB("b.not_found", { q }, true);
+      return;
+    }
     await querySmiles(q);
   });
 
   async function queryLibrary(i) {
+    ZhNames.renderChoices($("b-choices"), [], null);
     if (!D.probs || !D.bits) {
       setStatusB("loading_data", { got: mb(probsGot), total: mb(D.n * D.L) });
       $("b-status").setAttribute("data-progress", "");

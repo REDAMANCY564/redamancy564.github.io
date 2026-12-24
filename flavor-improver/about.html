@@ -23,8 +23,8 @@
   <meta name="twitter:title" content="方法与来源 | 4 乳品风味改良 | 崔京伟">
   <meta name="twitter:description" content="Method, results, limitations and data sources of Bayesian Optimization for Dairy Flavor Improvement and Gap Analysis.">
   <meta name="twitter:image" content="https://redamancy564.github.io/assets/og/flavor-improver.jpg">
-  <link rel="stylesheet" href="../assets/style.css?v=20261215c">
-  <script src="../assets/i18n.js?v=20261215c" data-page-dict="i18n/"></script>
+  <link rel="stylesheet" href="../assets/style.css?v=20261224a">
+  <script src="../assets/i18n.js?v=20261224a" data-page-dict="i18n/"></script>
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <style>
@@ -55,7 +55,7 @@
   <main class="container about">
     <div class="hero">
       <h1 data-i18n="hero.short" data-no="4">乳品风味改良</h1>
-      <p class="hero-full" data-i18n="hero.title">基于贝叶斯优化的乳品风味改良与<span class="nobr">差距分析</span></p>
+      <p class="hero-full" data-i18n="hero.title">乳品样品与目标样品的气味差距分析，附贝叶斯优化演示</p>
       <nav class="proj-tabs" aria-label="Project">
         <a href="./" data-i18n="nav.tool">工具</a>
         <a href="about.html" data-i18n="nav.about" aria-current="page"><span class="nobr">方法与来源</span></a>
@@ -155,7 +155,7 @@
     <section id="tried">
       <h2 data-sec="1" data-i18n="about.tried" data-no="4.4">试过但未采用</h2>
       <h3 data-sec="2" data-i18n="mix.title" data-no="4.4.1">混合物气味相似度模型（未采用）</h3>
-      <p data-i18n-html="mix.why">本页的加和规则把各物质的气味轮廓按强度相加，忽略了真实混合物中的掩蔽和协同，这是本项目最大的局限。2026 年 Monell 化学感官中心、耶鲁大学、IBM 研究院等机构的研究表明，用单分子的气味描述词特征可以较好地预测两个混合物闻起来有多像（Satarifard 等，2026，<i>PNAS</i>）。本项目借鉴这一思路，试着训练一个能比较两个混合物的小模型，计划只用于“参照食品”示例（目标本身是一个真实混合物），不用于贝叶斯优化演示中的<span class="nobr">方向型目标</span>。</p>
+      <p data-i18n-html="mix.why">本页的加和规则把各物质的气味轮廓按强度相加，忽略了真实混合物中的掩蔽和协同，这是本项目最大的局限。2026 年 Monell 化学感官中心、耶鲁大学、IBM 研究院等机构的研究表明，用单分子的气味描述词特征可以较好地预测两个混合物闻起来有多像（Satarifard 等，2026，<i>PNAS</i>）。本项目借鉴这一思路，试着训练一个能比较两个混合物的小模型，计划只用于“参照食品”示例（目标本身是一个真实混合物），不用于算法演示（贝叶斯优化）中的<span class="nobr">方向型目标</span>。</p>
       <p data-i18n-html="mix.how">该研究整理的大数据集没有开放许可（挑战赛条款禁止用于其他目的），所以只用了 Snitz 等（2013）公开的人类相似度评分（CC BY 4.0）：等强度的单分子或混合物两两比较，0~100 评分。混合物表示为各组分预测气味向量（138 个描述词）的幂平均，距离为带可学习维度权重的角度。按混合物分组划分：实验 2、3 共 165 对用于训练和交叉验证，实验 1 中组分不重叠的 141 对作为测试集，只计算一次。下表为测试集上预测距离与人类评分（不相似度）的相关系数。</p>
       <div class="table-wrap">
         <table>
@@ -206,7 +206,7 @@
     </div>
   </footer>
 
-  <script src="../assets/projects.js?v=20261215c" defer></script>
-  <script src="about.js?v=20261215c" defer></script>
+  <script src="../assets/projects.js?v=20261224a" defer></script>
+  <script src="about.js?v=20261224a" defer></script>
 </body>
 </html>

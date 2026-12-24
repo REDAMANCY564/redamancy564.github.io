@@ -119,21 +119,35 @@
   async function search(query, limit) {
     const kb = await load();
     const q = norm(query);
-    if (!q) return { foods: [], compounds: [] };
+    if (!q) return { foods: [], compounds: [], exact: { foods: [], compounds: [] } };
     const foods = [], compounds = [];
     const wordRe = new RegExp("(^|[^a-z0-9])" + q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     for (const [id, f] of Object.entries(kb.foods)) {
       const s = rank([f.name].concat(f.zh ? [f.zh] : [], f.syn || []), q, wordRe);
       if (s) foods.push({ id, s, n: (f.kfo || []).length * 1000 + (f.det || []).length });
     }
+    // Chinese input: also the Chinese names on this site (GB 2760 first; assets/zh-names.js, loaded only now)
+    const extra = {};
+    if (window.ZhNames && ZhNames.hasChinese(q)) {
+      try {
+        for (const e of await ZhNames.load()) {
+          if (e.kb && kb.compounds[e.kb]) (extra[e.kb] = extra[e.kb] || []).push(e.zh);
+        }
+      } catch (err) { console.error(err); }
+    }
     for (const [id, c] of Object.entries(kb.compounds)) {
-      const s = rank(compoundNames(c).concat(c.zh ? [c.zh] : []), q, wordRe);   // Chinese name of merged stereoisomers too
+      // Chinese name of merged stereoisomers too
+      const s = rank(compoundNames(c).concat(c.zh ? [c.zh] : [], extra[id] || []), q, wordRe);
       if (s) compounds.push({ id, s, n: (c.kfo || []).length * 1000 + (c.det || []).length });
     }
     const cmp = (a, b) => b.s - a.s || b.n - a.n;
+    foods.sort(cmp);
+    compounds.sort(cmp);
     return {
-      foods: foods.sort(cmp).slice(0, limit || 30).map(x => x.id),
-      compounds: compounds.sort(cmp).slice(0, limit || 30).map(x => x.id),
+      foods: foods.slice(0, limit || 30).map(x => x.id),
+      compounds: compounds.slice(0, limit || 30).map(x => x.id),
+      // names equal to the search text
+      exact: { foods: foods.filter(x => x.s === 4).map(x => x.id), compounds: compounds.filter(x => x.s === 4).map(x => x.id) },
     };
   }
 

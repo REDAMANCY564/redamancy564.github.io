@@ -151,6 +151,7 @@ def check_page(page, base, rel, lang):
     page.evaluate("I18N.ready")
     page.wait_for_load_state("networkidle")
     page.wait_for_timeout(400)
+    page.evaluate("document.querySelectorAll('details').forEach(d => { d.open = true; })")   # folded text is checked too
     page.evaluate(MEASURE_JS)
     found = page.evaluate("__orphAll()")
     if rel == "research/index.html":

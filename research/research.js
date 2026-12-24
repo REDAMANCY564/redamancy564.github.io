@@ -5,11 +5,12 @@
  * - Animations are attribute tweens on one requestAnimationFrame clock, so they can be paused
  *   (stage out of view) and no inline style attributes are needed (strict CSP).
  * - One thing moves at a time; each change 0.6-1 s (PhD steps 1-3: 1.0-1.2 s), ease-in-out; only move, fade and line drawing.
- * - Choosing a step shows its heading, first explanation line and opening picture at once; the picture starts
- *   moving 0.5 s later. PhD steps 1-3 play in segments: before each later one the next line fades in above the
+ * - Choosing a step shows its heading, bold conclusion, full text, first explanation line and opening picture at
+ *   once; the picture (below the text) starts moving 0.5 s later. "Skip animation" draws the final picture. PhD steps 1-3 play in segments: before each later one the next line fades in above the
  *   picture and stays 1.5 s before the picture moves; segments are 1.5 s apart. Pause / Resume holds the stage clock.
  * - prefers-reduced-motion: every step is drawn in its final state at once, with its explanation lines as a list.
- * - Each stage plays its step 1 when it first comes into view; later steps start only when the visitor asks.
+ * - The PhD stage plays its step 1 as soon as the page opens, the master's stage as soon as any part of it is in
+ *   view; later steps start only when the visitor asks. A stage wholly out of view pauses.
  */
 (async function () {
   "use strict";
@@ -923,14 +924,6 @@
       const sl = text(g, x, ry - 12, String(score), { class: "t-hm", "text-anchor": "middle", opacity: 0 });
       await T(0.6, e => { op(p, Math.min(1, e * 3)); p.setAttribute("cy", lerp(ry - 20, ry, e)); op(sl, Math.max(0, 2 * e - 1)); });
     }
-    // mean score: one short bar on a faint 0-10 track, no number
-    const my = 304;
-    const ml = text(g, 16, my + 9, t("rs.f.mean"), { class: "t-dark", opacity: 0 });
-    const bx = 16 + ml.getComputedTextLength() + 12, maxW = Math.min(180, W - 16 - bx);
-    const track = el("rect", { x: bx, y: my, width: maxW, height: 10, fill: "none", stroke: C.faint, "stroke-width": 1, opacity: 0 }, g);
-    const bar = el("rect", { x: bx, y: my, width: 0, height: 10, fill: "#cfe3e0", stroke: C.hm, "stroke-width": 1 }, g);
-    const mean = preds.reduce((s, p) => s + p[2], 0) / preds.length / 10;
-    await T(0.8, e => { op(ml, Math.min(1, e * 2)); op(track, Math.min(1, e * 2)); bar.setAttribute("width", (maxW * mean * e).toFixed(1)); });
   }
 
 
@@ -1410,10 +1403,12 @@
     const pos = root.querySelector(".rs-pos");
     const steps = [...root.querySelectorAll(".rs-step")];
     const sayEl = root.querySelector(".rs-say"), sayList = root.querySelector(".rs-saylist");
-    const pauseBtn = root.querySelector(".rs-pause");
+    const pauseBtn = root.querySelector(".rs-pause"), skipBtn = root.querySelector(".rs-skip");
+    const schem = root.querySelector(".rs-schem");   // "Schematic, not measured data." under the picture
     const nSay = n => (cfg.says && cfg.says[n]) || 0;
     root.classList.add("rs-live");
     S.ov.removeAttribute("hidden"); detail.removeAttribute("hidden");   // SVG elements have no .hidden property
+    schem.hidden = false;
     root.querySelector(".rs-ctrl").hidden = false;
     STAGES.push(S);
 
@@ -1421,17 +1416,14 @@
       const a = steps[n - 1];
       return { a, lede: a.querySelector(".rs-lede"), cap: a.querySelector(".rs-cap"), go: a.querySelector(".rs-go") };
     }
-    // One column, top to bottom: the step's lede, its explanation line, the picture (under reduced motion the
-    // list of lines follows the picture), then the conclusion and source. The shared line, picture and list move
-    // into the current step right after its lede; the conclusion keeps its place while hidden (opacity), so
-    // nothing below moves when it fades in.
-    function showText(n, state) {   // state: "none" | "lede" | "all"
+    // One column, top to bottom: the step's lede, its bold conclusion and the full text with the source, all shown
+    // at once; below them the explanation line, the picture with its "schematic" note (under reduced motion the
+    // list of lines follows) and the button of the last step. The shared parts move into the current step.
+    function showText(n, state) {   // state: "none" (before the stage starts) | "lede" | "all"
       steps.forEach((a, i) => { a.hidden = i !== n - 1; });
       const p = stepParts(n);
-      p.lede.after(sayEl, detail, sayList);
-      p.lede.style.opacity = state === "none" ? 0 : 1;
-      p.cap.style.opacity = state === "all" ? 1 : 0;
-      if (p.go) p.go.style.opacity = state === "all" ? 1 : 0;
+      p.cap.after(sayEl, detail, schem, sayList);
+      p.a.style.opacity = state === "none" ? 0 : "";
     }
     let gen = 0, started = false;
     // explanation lines (PhD steps 1-3). The line keeps the height of the step's tallest line, so the picture
@@ -1507,7 +1499,7 @@
       S.cur = n;
       S.clock.held = false;
       setPauseLabel();
-      pauseBtn.disabled = inst;
+      pauseBtn.disabled = inst; skipBtn.disabled = inst;
       updateControls();
       nextBtn.style.boxShadow = "";
       // the new step replaces the previous one at once: its heading, first line and opening picture show
@@ -1524,9 +1516,7 @@
       const parts = stepParts(n);
       await cfg.scenes[n](g, W, H_DETAIL, openAtOnce(T, inst), reduced, makeSay(n, T, inst));
       await ovDone;
-      await T(0.6, e => { parts.cap.style.opacity = e; });
-      if (parts.go) await T(0.6, e => { parts.go.style.opacity = e; });
-      if (my === gen) pauseBtn.disabled = true;   // nothing left to pause
+      if (my === gen) { pauseBtn.disabled = true; skipBtn.disabled = true; }   // nothing left to pause or skip
       S.visited.add(n);   // the tick appears once the visitor moves on to another step
       if (my !== gen || inst || n >= cfg.n) return;
       // one gentle hint on "Next" (no loop)
@@ -1540,8 +1530,10 @@
     };
     // replay the current step only (hidden under reduced motion, where every picture is already final)
     const replay = root.querySelector(".rs-replay");
-    if (reduced) { replay.hidden = true; pauseBtn.hidden = true; }
-    pauseBtn.disabled = true;
+    if (reduced) { replay.hidden = true; pauseBtn.hidden = true; skipBtn.hidden = true; }
+    pauseBtn.disabled = true; skipBtn.disabled = true;
+    // "Skip animation": the current step's last picture at once (go(n, true) draws the final state)
+    skipBtn.addEventListener("click", () => { S.clock.paused = false; go(S.cur, true); });
     setPauseLabel();
     pauseBtn.addEventListener("click", () => { S.clock.held = !S.clock.held; setPauseLabel(); });
     replay.addEventListener("click", () => { S.clock.paused = false; go(S.cur); });
@@ -1560,19 +1552,21 @@
     updateControls();
     prepSay(1, false);   // reserve the line's height before step 1 starts
     if (reduced) go(1, true);
+    else if (cfg.startAtOnce) go(1);   // the PhD stage draws step 1 as soon as the page opens
 
-    // play step 1 when this stage first comes into view; pause while it is out of view
+    // a stage plays step 1 as soon as any part of it is in view (cfg.startAtOnce: at once); it pauses while
+    // the whole stage is out of view
     const io = new IntersectionObserver(entries => {
       for (const en of entries) {
-        if (en.intersectionRatio >= 0.5) {
+        if (en.isIntersecting) {
           S.clock.paused = false;
           if (!started) go(1);
-        } else if (!en.isIntersecting) {
+        } else {
           S.clock.paused = true;
         }
       }
-    }, { threshold: [0, 0.5] });
-    io.observe(detail);
+    }, { threshold: 0 });
+    io.observe(root);
 
     let lastW = textCol.clientWidth, rt = null;
     window.addEventListener("resize", () => {
@@ -1588,7 +1582,7 @@
   }
 
   createStage(document.getElementById("rs-stage"), {
-    n: 4, buildOverview, scenes: SCENES, accent: C.hm, hint: "15,110,110",
+    n: 4, buildOverview, scenes: SCENES, accent: C.hm, hint: "15,110,110", startAtOnce: true,
     says: { 1: 6, 2: 5, 3: 6 }, tallStatic: [3], sayKey: (n, i) => "rs.s" + n + ".say" + i,
     pos: n => t("rs.pos", { n }), name: n => t("rs.s" + n + ".name") });
   createStage(document.getElementById("rs-stage-m"), {

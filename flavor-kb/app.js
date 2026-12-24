@@ -60,11 +60,12 @@
     $("detail").innerHTML = "";
     const kbd = await ensureKb();
     const r = await FlavorKB.search(q, 30);
-    // exactly one match (one food or one compound): open its card straight away
-    if (r.foods.length + r.compounds.length === 1) {
-      if (r.foods.length) await showFood(r.foods[0], push);
-      else await showCompound(r.compounds[0], push);
-      return;
+    // Open a card straight away only when one name equals the search text (round 7). A food name that is
+    // also part of compound names (咖啡: coffee, caffeine) lists both; partial matches are always listed.
+    const ex = r.exact;
+    if (ex.foods.length + ex.compounds.length === 1) {
+      if (ex.compounds.length) { await showCompound(ex.compounds[0], push); return; }
+      if (!r.compounds.length) { await showFood(ex.foods[0], push); return; }
     }
     if (push) pushUrl({ q });
     const res = $("results");
@@ -120,7 +121,7 @@
     if (hasKfo) {
       // key flavor compounds: Dunkel 2014 statements, or the author's published data (human milk, Table 1)
       const author = f.kfo_src === "author";
-      card.append(el("p", { class: "small kb-tag-line" }, [tag("t1k"), " ", I18N.t(author ? "food.kfo_desc_author" : "food.kfo_desc")]));
+      card.append(el("p", { class: "small kb-tag-line" }, [tag("t1k", author ? "legend.t1k_roav" : "legend.t1k_rec"), " ", I18N.t(author ? "food.kfo_desc_author" : "food.kfo_desc")]));
       if (author) {
         card.append(el("p", { class: "stmt muted" }, [I18N.t("food.kfo_author_src") + " ",
           el("a", { href: "https://doi.org/10.1016/j.fbio.2026.110162", target: "_blank", rel: "noopener", text: "doi:10.1016/j.fbio.2026.110162" })]));
@@ -313,6 +314,11 @@
     if (q) doSearch(q, true).catch(() => {});
   });
   document.querySelectorAll("button[data-q]").forEach(b => b.addEventListener("click", () => doSearch(b.dataset.q, true).catch(() => {})));
+  // "These 17 foods have key flavor compound data": open the food card
+  $("search-form").addEventListener("click", e => {
+    const b = e.target.closest("button[data-food]");
+    if (b) showFood(b.dataset.food, true).catch(() => {});
+  });
   $("doi-form").addEventListener("submit", e => { e.preventDefault(); analyzeDoi($("doi-input").value, true); });
 
   function route() {

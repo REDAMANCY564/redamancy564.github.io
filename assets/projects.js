@@ -230,8 +230,20 @@
     });
   }
 
+  // A link to an anchor inside a closed <details> (case page folds) opens the fold first, then scrolls to the anchor
+  function openHashTarget() {
+    let el = null;
+    try { el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) { el = null; }
+    if (!el) return;
+    let opened = false;
+    for (let d = el.parentElement; d; d = d.parentElement) if (d.tagName === "DETAILS" && !d.open) { d.open = true; opened = true; }
+    if (opened) el.scrollIntoView();
+  }
+  window.addEventListener("hashchange", openHashTarget);
+
   window.SITE = { PROJECTS, esc, doiLink, renderDirectory, renderProjects };
   numberPage();
+  openHashTarget();
   I18N.ready.then(() => { tableHints(); floatingToc(); tabsIntoView(); });
   I18N.onChange(tabsIntoView);
   window.addEventListener("resize", tabsIntoView);

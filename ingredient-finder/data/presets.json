@@ -6,6 +6,58 @@
  },
  "mode_a": [
   {
+   "id": "meaty_roasted",
+   "want": [
+    [
+     "meaty",
+     "high"
+    ],
+    [
+     "roasted",
+     "high"
+    ]
+   ]
+  },
+  {
+   "id": "coffee_roasted",
+   "want": [
+    [
+     "coffee",
+     "high"
+    ],
+    [
+     "roasted",
+     "high"
+    ]
+   ]
+  },
+  {
+   "id": "cocoa_nutty",
+   "want": [
+    [
+     "cocoa",
+     "high"
+    ],
+    [
+     "nutty",
+     "high"
+    ]
+   ]
+  },
+  {
+   "id": "tropical_sulfurous",
+   "want": [
+    [
+     "tropical",
+     "high"
+    ],
+    [
+     "sulfurous",
+     "high"
+    ]
+   ]
+  },
+  {
    "id": "creamy_buttery_sweet",
    "want": [
     [

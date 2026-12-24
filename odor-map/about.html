@@ -23,11 +23,11 @@
   <meta name="twitter:title" content="方法与来源 | 5 气味地图 | 崔京伟">
   <meta name="twitter:description" content="Odor Space vs Structure Space Map of Flavor Molecules: how the map was made, how well it groups similar-smelling molecules, its limitations and data sources.">
   <meta name="twitter:image" content="https://redamancy564.github.io/assets/og/odor-map.jpg">
-  <link rel="stylesheet" href="../assets/style.css?v=20261215c">
-  <script src="../assets/i18n.js?v=20261215c" data-page-dict="i18n/"></script>
+  <link rel="stylesheet" href="../assets/style.css?v=20261224a">
+  <script src="../assets/i18n.js?v=20261224a" data-page-dict="i18n/"></script>
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="about.css?v=20261215c">
+  <link rel="stylesheet" href="about.css?v=20261224a">
 </head>
 <body>
   <header class="site-header">
@@ -74,7 +74,7 @@
       <p id="desc-structure" data-snap="desc-structure">结构地图：按 Morgan 分子指纹（只看结构）排列，颜色仍是预测的气味。和气味地图对比，同一颜色的点明显更分散。</p>
       <p id="colour-note" data-snap="colour-note">“按主要预测描述词”着色时，每个分子取预测概率最高的描述词，最常见的 10 个各有一种颜色，其余归为“其他”。果香分子最多（20%），这主要反映数据集本身的组成：香料数据库中酯类等果香<span class="nobr">分子较多</span>。</p>
       <p id="region-note" data-snap="region-note">区域标签是自动生成的：先把地图上的分子分成 40 个小区，如果某个描述词在一个小区中超过一半的分子里预测概率不低于 50%，并且这一比例至少是全库的 1.5 倍，就用满足条件、比例最高的描述词命名该区；相邻的同名小区合并。用同一规则，气味地图上得到 21 个区域标签，结构地图上只有 11 个。</p>
-      <p data-i18n="food.legend_more">食品高亮：大圆点是关键风味物质，小圆点是检出物质，灰色是其他分子。只有 16 种食品有关键风味物质数据；其他食品的检出物质名单来自 FlavorDB2、FooDB 或作者已发表数据，不说明哪些物质<span class="nobr">对气味重要</span>。</p>
+      <p data-i18n="food.legend_more">食品高亮：大圆点是关键风味物质，小圆点是检出物质，灰色是其他分子。只有 17 种食品有关键风味物质数据；其他食品的检出物质名单来自 FlavorDB2、FooDB 或作者已发表数据，不说明哪些物质<span class="nobr">对气味重要</span>。</p>
       <h3 data-sec="2" data-i18n="params.title" data-no="5.2.1">地图参数</h3>
       <p data-i18n="params.text">两张地图都用 UMAP 降到二维，随机种子固定。UMAP 的两个关键参数（邻居数、最小距离）试了 3 组：(15, 0.1)、(30, 0.3)、(50, 0.5)，只用验证集选择，以“至少一个标签相同”的比例为准。结构地图取验证集上最好的一组，让作为对照的结构地图也发挥出最好水平。气味地图在验证集上 (15, 0.1) 略高（0.755 对 0.746），但这一组把分子拉成细条，成团不明显，为了便于阅读保留了 (30, 0.3)；这样选对气味地图并不占优，不影响与结构地图的比较。验证集结果见下表，指标含义见 5.3。</p>
       <div class="table-wrap"><table id="params-table" data-snap="params-table"><thead><tr><th></th><th>气味地图</th><th>结构地图</th></tr></thead><tbody><tr><th>输入</th><td>138 个描述词的预测概率</td><td>Morgan 指纹（半径 2，2048 位）</td></tr><tr><th>距离</th><td>余弦距离</td><td>Jaccard 距离</td></tr><tr><th>邻居数</th><td>30</td><td>15</td></tr><tr><th>最小距离</th><td>0.3</td><td>0.1</td></tr><tr><th>随机种子</th><td>42</td><td>42</td></tr><tr><th>验证集（至少一个标签相同 / 平均 Jaccard）</th><td>0.746 / 0.205</td><td>0.640 / 0.160</td></tr></tbody></table></div>
@@ -140,7 +140,7 @@
     </div>
   </footer>
 
-  <script src="../assets/projects.js?v=20261215c" defer></script>
-  <script src="about.js?v=20261215c" defer></script>
+  <script src="../assets/projects.js?v=20261224a" defer></script>
+  <script src="about.js?v=20261224a" defer></script>
 </body>
 </html>

@@ -26,6 +26,13 @@
 .cs-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 4px; }
 .cs-fig figcaption { font-size: .875rem; color: var(--muted); margin-top: 6px; }
 .cs-src { padding-left: 1.2em; font-size: .9375rem; }
+/* each step: the longer text, comparisons and limitations sit in one fold ("Details and limitations") */
+.cs-more { margin: var(--sp-3) 0; }
+.cs-more > summary { cursor: pointer; color: var(--accent); font-size: .9375rem; padding: 6px 0; }
+.cs-more[open] > summary { margin-bottom: 6px; }
+@media (max-width: 599px), (pointer: coarse) { .cs-more > summary { padding: 11px 0; } }   /* tap height >= 44 px */
+/* the "see step n" links after the three conclusions */
+.cs-see { font-size: .875rem; margin-left: .4em; white-space: nowrap; }
 .cs-src li { margin-bottom: 6px; overflow-wrap: anywhere; }
 .cs-br { display: none; }   /* line break used only on phones (see below) */
 @media (max-width: 600px) {

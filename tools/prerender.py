@@ -142,8 +142,9 @@ def nobr_html(s):
 
 
 # ---- profile-driven lists (same markup as the page scripts) ----
-def year(x):
-    return (" " + esc(x["year"]) if x.get("year") else "") + (", " + esc(x["pages"]) if x.get("pages") else "")
+def year(x):   # year and pages, then the status of an accepted paper (no year yet)
+    return ((" " + esc(x["year"]) if x.get("year") else "") + (", " + esc(x["pages"]) if x.get("pages") else "")
+            + (" · " + esc(pick(x["status"])) if x.get("status") else ""))
 
 
 def doi_link(x):   # same as SITE.doiLink in assets/projects.js
@@ -167,7 +168,7 @@ def home_lists(t, root):
         '<span class="toc-full">' + esc(t("home." + k + ".full")) + "</span>" +
         "<p>" + esc(t("home." + k + ".one")) + "</p></div>" + "</li>" for i, (d, k) in enumerate(PROJECTS))
     papers = "".join("<li>" + esc(x["title"]) + '<br><span class="venue"><i>' + esc(x["venue"]) + "</i>" + year(x) + " · " +
-                     esc(t("home.first_author")) + doi_link(x) + "</span></li>" for x in sorted((p.get("papers") or [])[::-1], key=lambda x: -int(x.get("year") or 0)))   # newest first, as in home.js
+                     esc(t("home.first_author")) + doi_link(x) + "</span></li>" for x in sorted((p.get("papers") or [])[::-1], key=lambda x: (not x.get("status"), -int(x.get("year") or 0))))   # accepted first, then newest first, as in home.js
     patents = "".join("<li>" + esc(pick(x["title"])) + '<br><span class="venue">' + esc(pick(x["note"])) + "</span></li>"
                       for x in (p.get("patents") or []) + (p.get("talks") or []))
     rest, bio_html = pick(p.get("bio")) or "", ""   # same as assets/home.js: each bio_link part becomes a link
@@ -204,7 +205,7 @@ def cv_lists(t, root):
     noted = lambda lst: "".join("<li>" + pk(x["title"]) + '<br><span class="venue">' + pk(x["note"]) + "</span></li>" for x in lst or [])
     return {
         "pub-published": "".join("<li>" + esc(x["title"]) + '<br><span class="venue"><i>' + esc(x["venue"]) + "</i>" + year(x) + " · " + pk(x["rank"]) + doi_link(x) + "</span></li>"
-                                 for x in p.get("papers") or []),
+                                 for x in [x for x in p.get("papers") or [] if x.get("status")] + [x for x in p.get("papers") or [] if not x.get("status")]),   # accepted first, as in cv/index.html
         "pub-submitted": "".join("<li>" + esc(s) + "</li>" for s in p.get("submitted") or []),
         "pub-cn": "".join("<li>" + pk(x["title"]) + '<br><span class="venue"><i>' + pk(x["venue"]) + "</i>" + ("，" if LANG == "zh" else ", ") + pk(x["note"]) + "</span></li>"
                           for x in p.get("cn_papers") or []),

@@ -15,5 +15,4 @@ PRESETS = [
     ("phenylalanine", "L-Phenylalanine", "L-苯丙氨酸", "N[C@@H](Cc1ccccc1)C(=O)O", 6140),
     ("caffeine", "Caffeine", "咖啡因", "Cn1c(=O)c2c(ncn2C)n(C)c1=O", 2519),
     ("vanillin", "Vanillin", "香兰素", "COc1cc(C=O)ccc1O", 1183),
-    ("butyric-acid", "Butyric acid", "丁酸", "CCCC(=O)O", 264),
 ]

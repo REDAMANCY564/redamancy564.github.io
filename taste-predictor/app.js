@@ -42,6 +42,7 @@
     I18N.ready,
   ]);
   const ids = labels.map(l => l.id);
+  const CLOSE = 0.05;   // probability within 5 percentage points of a judgement threshold: "undecided"
   const labelName = id => {
     const l = labels.find(x => x.id === id);
     return l ? I18N.pick(l) : I18N.t("taste." + id);
@@ -196,11 +197,13 @@
     if (!thr) return;
     const pctText = v => (v < 0.0005 ? "<0.1" : v < 0.1 ? (v * 100).toFixed(1) : String(Math.round(v * 100))) + "%";
     ids.forEach(id => {
-      const p = current.probs[id], over = shown(id) && p >= thr[id];
+      // within 5 percentage points of the threshold: no judgement (round 7)
+      const close = shown(id) && Math.abs(current.probs[id] - thr[id]) < CLOSE;
+      const p = current.probs[id], over = shown(id) && !close && p >= thr[id];
       const li = document.createElement("li");
       const b = document.createElement("b");
       b.textContent = labelName(id) + " " + pctText(p);
-      li.append(b, shown(id) ? I18N.t(over ? "thr.over" : "thr.under", { t: pctText(thr[id]) }) : I18N.t("thr.none"));
+      li.append(b, shown(id) ? I18N.t(close ? "thr.close" : over ? "thr.over" : "thr.under", { t: pctText(thr[id]) }) : I18N.t("thr.none"));
       if (over) li.className = "over";
       list.appendChild(li);
     });
@@ -210,8 +213,10 @@
 
   function renderSourNote() {
     const box = $("sour-note");
-    const ss = current.source === "search" ? null : current.dataset_sour_salty;
-    const found = ss ? ["sour", "salty"].filter(k => ss[k] === 1) : [];
+    // presets: their dataset record; searches: any matched training record (round 7)
+    const recs = current.source === "search" ? (current.match ? current.match.records : []).map(r => r.labels)
+      : [current.dataset_sour_salty].filter(Boolean);
+    const found = ["sour", "salty"].filter(k => recs.some(l => l && l[k] === 1));
     box.hidden = !found.length;
     if (found.length) {
       box.textContent = I18N.t("demo.sour_note", { tastes: found.map(k => I18N.t("taste." + k)).join(I18N.t("list.sep")) });
@@ -328,6 +333,8 @@
     current = presets.find(p => p.id === e.target.value) || presets[0];
     selected = topTaste();
     setSearchStatus("");
+    clearResult(false);
+    ZhNames.renderChoices($("search-choices"), [], null);
     renderDemo();
   });
 
@@ -374,12 +381,34 @@
     return s;
   }
 
+  // A failed search hides the previous molecule's result (shown again by the next result or preset)
+  function clearResult(cleared) {
+    $("demo").classList.toggle("result-cleared", cleared);
+  }
+
   async function runSearch(raw) {
     const q = raw.trim();
+    ZhNames.renderChoices($("search-choices"), [], null);
     if (!q) { setSearchStatus("err.empty", null, true); return; }
     const btn = $("search-btn");
     btn.disabled = true;
     try {
+      // Chinese names already on this site (assets/zh-names.js); none found: PubChem as before
+      let zh = null;
+      if (ZhNames.hasChinese(q)) {
+        setSearchStatus("zhn.loading", { q });
+        let r = null;
+        try { r = await ZhNames.lookup(q); } catch (err) { console.error(err); }
+        if (r && r.exact) zh = r.exact;
+        else if (r && r.partial.length) {
+          setSearchStatus("zhn.pick_status");
+          ZhNames.renderChoices($("search-choices"), r.partial, e => {
+            $("search-input").value = e.zh;
+            runSearch(e.zh);
+          });
+          return;
+        }
+      }
       setSearchStatus("search.loading_model");
       const [rd, session] = await Promise.all([rdkitReady(), getSession()]).catch(e => {
         console.error(e);
@@ -387,13 +416,16 @@
       });
 
       let smiles = q, title = null, cid = null;
-      const asSmiles = isLikelySmiles(rd, q);
-      if (!asSmiles) {
+      const asSmiles = !zh && isLikelySmiles(rd, q);
+      if (zh) {
+        smiles = zh.smiles;
+        title = ZhNames.label(zh);
+      } else if (!asSmiles) {
         setSearchStatus("search.resolving", { q });
         try {
           ({ smiles, title, cid } = await resolveName(q));
         } catch (e) {
-          const looksLikeName = /[a-z]{3,}/.test(q) || /^\d{2,7}-\d{2}-\d$/.test(q);
+          const looksLikeName = /[a-z]{3,}/.test(q) || /^\d{2,7}-\d{2}-\d$/.test(q) || ZhNames.hasChinese(q);
           if (e.code === "not_found" && !looksLikeName) e.code = "invalid_smiles";
           throw e;
         }
@@ -421,10 +453,11 @@
         contrib: Object.fromEntries(ids.map((id, j) => [id, contrib.map(c => c[j])])),
       };
       selected = topTaste();
-      const keys = [asSmiles ? "search.done_smiles" : "search.done_name"];
+      const keys = [zh ? "zhn.done" : asSmiles ? "search.done_smiles" : "search.done_name"];
       if (std.fragmentsRemoved) keys.push("search.fragments");
       if (std.neutralized) keys.push("search.neutralized");
       setSearchStatus(keys, { title, cid });
+      clearResult(false);
       renderSelect();
       renderDemo();
       try {
@@ -437,6 +470,7 @@
         vars.el = vars.z.map(z => (rdkit ? elementSymbol(z) : z)).join(", ");
       }
       setSearchStatus("err." + code, vars, true);
+      clearResult(true);
       if (!e.code) console.error(e);
     } finally {
       btn.disabled = false;
