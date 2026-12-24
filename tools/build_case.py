@@ -19,7 +19,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[1]
 B = ROOT / "_inputs" / "case-build"
 OUT = ROOT / "case"
-V = "20261224c"
+V = "20261224d"
 # Source of the step 9 data (formula and 303 human milk samples): Cui et al., Food Chemistry 2027, 539, 152815.
 FC_DOI = '<a class="nobr" href="https://doi.org/10.1016/j.foodchem.2026.152815" target="_blank" rel="noopener">doi:10.1016/j.foodchem.2026.152815</a>'
 FCZ, FCE = f"Cui 等，2027，<i>Food Chemistry</i>，{FC_DOI}", f"Cui et al., 2027, <i>Food Chemistry</i>, {FC_DOI}"
@@ -468,8 +468,8 @@ section("step9", "s9.h", "第 9 步　风味改良：配方奶粉差在哪", "St
       "The ranks come from the tool, which uses the group means. Table 2 of Cui et al. (2027) averages the ROAV of single samples, so some ranks differ, most of all dimethyl trisulfide in CMF (2nd here, 9th in the paper).", "small"),
     p("s9.i1", "<b>解读：两类配方奶粉与母乳的差异方向相近：1-辛烯-3-酮在母乳中排名更靠前，(E)-2-壬烯醛在母乳中检出，两类配方奶粉中都没有检出。</b>这与课题组的结论一致：母乳的风味物质以不饱和醛、酮为主，其中 1-庚烯-3-酮和 1-辛烯-3-酮常被描述为金属味（1-辛烯-3-酮：蘑菇、金属），和感官评价中母乳金属味更突出、配方奶粉金属味较弱相对应。二甲基三硫和二甲基二硫在两类配方奶粉中都检出，母乳中没有检出，课题组认为它们带来洋葱、大蒜样气味，通常由甲硫氨酸的 Strecker 降解产生。对母乳中更高的物质，工具只给方向、不给添加量，并提示婴幼儿配方食品不得加香，只能从原料、工艺和前体调整；配方奶粉中更高的物质需要从原料或工艺方向降低（如控制氧化、热处理和储存条件）。",
       "<b>Interpretation: both formula types differ from human milk in a similar direction: 1-octen-3-one ranks higher in human milk, and (E)-2-nonenal is detected in human milk but in neither formula type.</b> This agrees with the author group's conclusion: the flavor compounds of human milk are dominated by unsaturated aldehydes and ketones, and 1-hepten-3-one and 1-octen-3-one are often described as metallic (1-octen-3-one: mushroom, metal). It also matches the sensory result, where the metallic note is more pronounced in human milk and weak in formula. Dimethyl trisulfide and dimethyl disulfide are detected in both formula types but not in human milk; the group links them to onion- and garlic-like notes, typically formed by Strecker degradation of methionine. For compounds higher in human milk the tool gives directions only, no amounts, and notes that infant formula must not contain added flavorings, so only raw materials, processing and precursors can change; compounds higher in formula have to be lowered through raw materials or processing (for example oxidation control, heat treatment and storage)."),
-    p("s9.i3", "母乳中贡献更大的 (E)-2-壬烯醛、1-辛烯-3-酮等也是配方奶粉氧化异味的标志物，因此改良不是让奶粉多氧化。应先降低配方奶粉特有的热加工产物，重点是二甲基三硫；母乳一侧的差距是否需要缩小、缩小多少，需要婴儿接受度的数据来判断。",
-      "(E)-2-Nonenal, 1-octen-3-one and others that contribute more in human milk are also markers of oxidized off-flavor in formula, so improving formula does not mean letting it oxidize more. The first step is to lower the heat-processing products specific to formula, above all dimethyl trisulfide. Whether the gaps on the human milk side need to be narrowed, and by how much, has to be judged from data on infant acceptance."),
+    p("s9.i3", "母乳中贡献更大的 (E)-2-壬烯醛、1-辛烯-3-酮等也是配方奶粉氧化异味的标志物，因此改良不是让奶粉多氧化。应先降低配方奶粉中有、母乳中没有检出的热加工产物，重点是二甲基三硫；母乳一侧的差距是否需要缩小、缩小多少，需要婴儿接受度的数据来判断。",
+      "(E)-2-Nonenal, 1-octen-3-one and others that contribute more in human milk are also markers of oxidized off-flavor in formula, so improving formula does not mean letting it oxidize more. The first step is to lower the heat-processing products found in formula but not detected in human milk, above all dimethyl trisulfide. Whether the gaps on the human milk side need to be narrowed, and by how much, has to be judged from data on infant acceptance."),
     more("cs.more", "细节与局限", "Details and limitations", [
         h3("s9.h3a", "母乳的 ROAV：工具与论文值对照", "Human milk ROAV: tool and paper values side by side"),
         tbl9,
@@ -529,7 +529,7 @@ toc_items = [("background", "s0.h"), ("step1", "s1.h"), ("step2", "s2.h"), ("ste
              ("step6", "s6.h"), ("step7", "s7.h"), ("step8", "s8.h"), ("step9", "s9.h"), ("summary", "s10.h")]
 concl = "\n".join("        " + p(k, z, e, tag="li") for k, z, e in [
     ("case.c1", "与其他乳品相比，母乳的金属味、鱼腥味和油脂味更突出；它的关键风味物质以不饱和醛、酮为主。<a class=\"cs-see\" href=\"#step2\">见第 2 步</a>", "Compared with other milks, human milk has more pronounced metallic, fishy and fatty notes. Its key flavor compounds are mainly unsaturated aldehydes and ketones. <a class=\"cs-see\" href=\"#step2\">See step 2</a>"),
-    ("case.c3", "与母乳相比，婴儿配方奶粉中 1-辛烯-3-酮（蘑菇、金属味）的贡献较低，没有检出 (E)-2-壬烯醛（黄瓜、脂肪味），热加工产生的二甲基三硫（洋葱、大蒜味）排进前 10 位。<a class=\"cs-see\" href=\"#step9\">见第 9 步</a>", "Compared with human milk, infant formula has a lower contribution from 1-octen-3-one (mushroom, metallic), no detected (E)-2-nonenal (cucumber, fatty), and dimethyl trisulfide formed by heat processing (onion, garlic) among its top 10 contributors. <a class=\"cs-see\" href=\"#step9\">See step 9</a>"),
+    ("case.c3", "与母乳相比，婴儿配方奶粉中 1-辛烯-3-酮（蘑菇、金属味）的贡献较低，没有检出 (E)-2-壬烯醛（黄瓜、脂肪味），通常由热加工产生的二甲基三硫（洋葱、大蒜味）排进前 10 位。<a class=\"cs-see\" href=\"#step9\">见第 9 步</a>", "Compared with human milk, infant formula has a lower contribution from 1-octen-3-one (mushroom, metallic), no detected (E)-2-nonenal (cucumber, fatty), and dimethyl trisulfide (onion, garlic; typically formed by heat processing) among its top 10 contributors. <a class=\"cs-see\" href=\"#step9\">See step 9</a>"),
     ("case.c2", "婴儿配方奶粉不得加香，改良只能从前体、原料和工艺入手。<a class=\"cs-see\" href=\"#step5\">见第 5 步</a>和<a class=\"cs-see\" href=\"#step8\">第 8 步</a>", "Infant formula must not contain added flavorings, so it can only be improved through precursors, raw materials and processing. <a class=\"cs-see\" href=\"#step5\">See steps 5</a> and <a class=\"cs-see\" href=\"#step8\">8</a>")])
 toc = "\n".join(f'      <a href="#{i}" data-i18n="{k}">{zh[k]}</a>' for i, k in toc_items)
 
