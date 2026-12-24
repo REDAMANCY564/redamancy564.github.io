@@ -21,7 +21,7 @@
   "rs.s3.cap": "用电子鼻的快速信号，预测第二步用 GC-O-MS 确定的关键风味物质：先压缩 14 个传感器信号，再由六种模型按物质加权组合。从两个维度评估预测准确性：（1）排序一致性，即预测值与实测值的强度排序是否一致；（2）数值偏差，即预测值与实测值之间的数值差异程度。",
   "rs.s4.cap": "按与母乳风味的关联程度，对脂肪酸和游离氨基酸排序：亚油酸（重要性 1.00）和 α-亚麻酸（0.83）与母乳风味的关联最强；游离氨基酸作为香气前体影响很小（最高的赖氨酸为 0.13）。这里说的是它们作为香气前体的重要性，不是它们本身的滋味（如谷氨酸的鲜味）。因此，调整婴儿配方奶粉时以优化脂肪酸的种类及配比为主，并兼顾游离氨基酸。",
   "rs.s1.src": "出处：<a href=\"https://doi.org/10.1016/j.fbio.2026.109688\" target=\"_blank\" rel=\"noopener\">doi:10.1016/j.fbio.2026.109688</a>",
-  "rs.s2.src": "出处：关键风味物质及 ROAV 见 <a href=\"https://doi.org/10.1016/j.fbio.2026.110162\" target=\"_blank\" rel=\"noopener\">doi:10.1016/j.fbio.2026.110162</a>；感官评价和各类乳的对比见 Cui 等（<i>Food Chemistry</i>，<span class=\"nobr\">已接收）</span>",
+  "rs.s2.src": "出处：关键风味物质及 ROAV 见 <a href=\"https://doi.org/10.1016/j.fbio.2026.110162\" target=\"_blank\" rel=\"noopener\">doi:10.1016/j.fbio.2026.110162</a>；感官评价和各类乳的对比见 <a href=\"https://doi.org/10.1016/j.foodchem.2026.152815\" target=\"_blank\" rel=\"noopener\">doi:10.1016/j.foodchem.2026.152815</a>",
   "rs.s3.src": "出处：审稿中",
   "rs.s4.src": "出处：<a href=\"https://doi.org/10.1016/j.fbio.2026.110162\" target=\"_blank\" rel=\"noopener\">doi:10.1016/j.fbio.2026.110162</a>",
   "rs.s4.btn": "试试乳品风味改良工具",

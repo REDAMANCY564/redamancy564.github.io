@@ -29,10 +29,20 @@
   "github": "https://github.com/REDAMANCY564",
   "linkedin": "",
   "cv_pdf_lang": {
-    "zh": "assets/cv-zh.pdf?v=20261224b",
-    "en": "assets/cv-en.pdf?v=20261224b"
+    "zh": "assets/cv-zh.pdf?v=20261224c",
+    "en": "assets/cv-en.pdf?v=20261224c"
   },
   "papers": [
+    {
+      "title": "Comparative analysis and identification of key aroma-active compounds in human milk, other mammalian milks, and infant formula",
+      "venue": "Food Chemistry",
+      "rank": {
+        "zh": "JCR Q1，IF 10.4",
+        "en": "JCR Q1, IF 10.4"
+      },
+      "year": "2027",
+      "doi": "10.1016/j.foodchem.2026.152815"
+    },
     {
       "title": "Differentiating human milk and animal milk odor profiles and investigating influencing factors using electronic nose and machine learning",
       "venue": "Food Bioscience",
@@ -83,18 +93,6 @@
       "year": "2026",
       "pages": "1-23",
       "doi": "10.1080/87559129.2026.2770085"
-    },
-    {
-      "title": "Comparative analysis and identification of key aroma-active compounds in human milk, other mammalian milks, and infant formula",
-      "venue": "Food Chemistry",
-      "status": {
-        "zh": "已接收",
-        "en": "Accepted"
-      },
-      "rank": {
-        "zh": "JCR Q1，IF 10.4",
-        "en": "JCR Q1, IF 10.4"
-      }
     }
   ],
   "submitted": [

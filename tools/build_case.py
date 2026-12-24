@@ -1,7 +1,7 @@
 """Build case/index.html and case/i18n/{zh,en}.json for the case page /case/ (branch case-page only).
 
 Step 9 uses the author group's data on infant formula and 303 human milk samples (mean relative
-contents, and the group's own ROAV values in AUTHOR_ROAV below).
+contents, and the ROAV values of Cui et al. (2027), Table 2, in AUTHOR_ROAV below).
 
 Inputs, all in _inputs/case-build/ (not committed): url_example4_zh.json (GC-MS example 4 result),
 preds.json (odor and taste model
@@ -19,14 +19,14 @@ sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[1]
 B = ROOT / "_inputs" / "case-build"
 OUT = ROOT / "case"
-V = "20261224b"
-# Source of the step 9 data (formula and 303 human milk samples): Cui et al., Food Chemistry, accepted (no volume or DOI yet).
-# When it is out, add the year and DOI here and in FCZ/FCE.
-FCZ, FCE = "Cui 等，<i>Food Chemistry</i>，<span class=\"nobr\">已接收</span>", "Cui et al., <i>Food Chemistry</i>, accepted"
+V = "20261224c"
+# Source of the step 9 data (formula and 303 human milk samples): Cui et al., Food Chemistry 2027, 539, 152815.
+FC_DOI = '<a class="nobr" href="https://doi.org/10.1016/j.foodchem.2026.152815" target="_blank" rel="noopener">doi:10.1016/j.foodchem.2026.152815</a>'
+FCZ, FCE = f"Cui 等，2027，<i>Food Chemistry</i>，{FC_DOI}", f"Cui et al., 2027, <i>Food Chemistry</i>, {FC_DOI}"
 FC_WHO = (f"作者课题组（{FCZ}）", f"the author group ({FCE})")    # "第 9 步用{FC_WHO} 303 份母乳……"
 FC_DATA = (f"作者课题组数据（{FCZ}）", f"data of the author group ({FCE})")   # source line in the data list
-FC_COL = ("课题组<br class=\"cs-br\">计算值", "Group<br class=\"cs-br\"> values")           # header of the ROAV column in step 9
-FC_RANK = ("课题组<br class=\"cs-br\">排序", "Group<br class=\"cs-br\"> rank")                            # header of the rank column in step 9
+FC_COL = ("论文<br class=\"cs-br\">值", "Paper<br class=\"cs-br\"> values")           # header of the ROAV column in step 9
+FC_RANK = ("论文<br class=\"cs-br\">排序", "Paper<br class=\"cs-br\"> rank")                            # header of the rank column in step 9
 
 # ---------------------------------------------------------------- names (CAS -> zh, en)
 N = {
@@ -116,7 +116,7 @@ def group(name):
     return rel, {c: 100 * v / top for c, v in oav.items()}, f"{acid:.1f}"
 GRP = {"HM": group("hm_target_n303.csv"), "CMF": group("cmf_sample_n10.csv"), "POF": group("pof_sample_n10.csv")}
 ACID = {k: v[2] for k, v in GRP.items()}
-# HM ROAV: tool (mean contents) vs the author group's values (per-sample, then averaged)
+# HM ROAV: tool (mean contents) vs Cui et al. (2027), Table 2 (per-sample, then averaged)
 hm = {}
 for row in list(csv.reader(open(B / "hm_target_n303.csv", encoding="utf-8-sig")))[1:]:
     if row[2] != "not detected" and row[3]:
@@ -464,15 +464,17 @@ section("step9", "s9.h", "第 9 步　风味改良：配方奶粉差在哪", "St
     rank_table(),
     p("s9.note", "* 这两个物质的阈值文献值差别很大，本页用课题组取值（1 和 0.3 μg/kg，依次为 2-庚酮和二甲基二硫）；换用本站工具的默认值（140 和 12 μg/kg），它们的 ROAV 都低于 1。",
       "* Literature thresholds for these two compounds differ widely. This page uses the author group values (1 and 0.3 μg/kg for 2-heptanone and dimethyl disulfide); with the default values of the site\'s tools (140 and 12 μg/kg), their ROAV falls below 1.", "small"),
-    p("s9.i1", "<b>解读：两类配方奶粉与母乳的差异方向相近：1-辛烯-3-酮和 1-庚烯-3-酮在母乳中排名更靠前，(E)-2-壬烯醛只在母乳中检出。</b>这与课题组的结论一致：母乳的风味物质以不饱和醛、酮为主，其中 1-庚烯-3-酮和 1-辛烯-3-酮常被描述为金属味（1-辛烯-3-酮：蘑菇、金属），和感官评价中母乳金属味更突出、配方奶粉金属味较弱相对应。二甲基三硫和二甲基二硫只在配方奶粉中检出，课题组认为它们带来洋葱、大蒜样气味，通常由甲硫氨酸的 Strecker 降解产生。对母乳中更高的物质，工具只给方向、不给添加量，并提示婴幼儿配方食品不得加香，只能从原料、工艺和前体调整；配方奶粉中更高的物质需要从原料或工艺方向降低（如控制氧化、热处理和储存条件）。",
-      "<b>Interpretation: both formula types differ from human milk in a similar direction: 1-octen-3-one and 1-hepten-3-one rank higher in human milk, and (E)-2-nonenal is detected only in human milk.</b> This agrees with the author group's conclusion: the flavor compounds of human milk are dominated by unsaturated aldehydes and ketones, and 1-hepten-3-one and 1-octen-3-one are often described as metallic (1-octen-3-one: mushroom, metal). It also matches the sensory result, where the metallic note is more pronounced in human milk and weak in formula. Dimethyl trisulfide and dimethyl disulfide are detected only in formula; the group links them to onion- and garlic-like notes, typically formed by Strecker degradation of methionine. For compounds higher in human milk the tool gives directions only, no amounts, and notes that infant formula must not contain added flavorings, so only raw materials, processing and precursors can change; compounds higher in formula have to be lowered through raw materials or processing (for example oxidation control, heat treatment and storage)."),
+    p("s9.rk", "名次由工具按各组平均含量算出；Cui 等（2027）Table 2 先逐个样品计算再取平均，名次略有不同，差别最大的是 CMF 中的二甲基三硫（本页第 2，论文第 9）。",
+      "The ranks come from the tool, which uses the group means. Table 2 of Cui et al. (2027) averages the ROAV of single samples, so some ranks differ, most of all dimethyl trisulfide in CMF (2nd here, 9th in the paper).", "small"),
+    p("s9.i1", "<b>解读：两类配方奶粉与母乳的差异方向相近：1-辛烯-3-酮在母乳中排名更靠前，(E)-2-壬烯醛在母乳中检出，两类配方奶粉中都没有检出。</b>这与课题组的结论一致：母乳的风味物质以不饱和醛、酮为主，其中 1-庚烯-3-酮和 1-辛烯-3-酮常被描述为金属味（1-辛烯-3-酮：蘑菇、金属），和感官评价中母乳金属味更突出、配方奶粉金属味较弱相对应。二甲基三硫和二甲基二硫在两类配方奶粉中都检出，母乳中没有检出，课题组认为它们带来洋葱、大蒜样气味，通常由甲硫氨酸的 Strecker 降解产生。对母乳中更高的物质，工具只给方向、不给添加量，并提示婴幼儿配方食品不得加香，只能从原料、工艺和前体调整；配方奶粉中更高的物质需要从原料或工艺方向降低（如控制氧化、热处理和储存条件）。",
+      "<b>Interpretation: both formula types differ from human milk in a similar direction: 1-octen-3-one ranks higher in human milk, and (E)-2-nonenal is detected in human milk but in neither formula type.</b> This agrees with the author group's conclusion: the flavor compounds of human milk are dominated by unsaturated aldehydes and ketones, and 1-hepten-3-one and 1-octen-3-one are often described as metallic (1-octen-3-one: mushroom, metal). It also matches the sensory result, where the metallic note is more pronounced in human milk and weak in formula. Dimethyl trisulfide and dimethyl disulfide are detected in both formula types but not in human milk; the group links them to onion- and garlic-like notes, typically formed by Strecker degradation of methionine. For compounds higher in human milk the tool gives directions only, no amounts, and notes that infant formula must not contain added flavorings, so only raw materials, processing and precursors can change; compounds higher in formula have to be lowered through raw materials or processing (for example oxidation control, heat treatment and storage)."),
     p("s9.i3", "母乳中贡献更大的 (E)-2-壬烯醛、1-辛烯-3-酮等也是配方奶粉氧化异味的标志物，因此改良不是让奶粉多氧化。应先降低配方奶粉特有的热加工产物，重点是二甲基三硫；母乳一侧的差距是否需要缩小、缩小多少，需要婴儿接受度的数据来判断。",
       "(E)-2-Nonenal, 1-octen-3-one and others that contribute more in human milk are also markers of oxidized off-flavor in formula, so improving formula does not mean letting it oxidize more. The first step is to lower the heat-processing products specific to formula, above all dimethyl trisulfide. Whether the gaps on the human milk side need to be narrowed, and by how much, has to be judged from data on infant acceptance."),
     more("cs.more", "细节与局限", "Details and limitations", [
-        h3("s9.h3a", "母乳的 ROAV：工具与课题组计算值对照", "Human milk ROAV: tool and author group values side by side"),
+        h3("s9.h3a", "母乳的 ROAV：工具与论文值对照", "Human milk ROAV: tool and paper values side by side"),
         tbl9,
-        p("s9.r1", "课题组逐个样品计算 ROAV 再求平均，工具用平均含量计算，所以数值不同（工具中最大值固定为 100），只比较排序。主要物质排序一致：前 6 位（(E,E)-2,4-壬二烯醛、1-辛烯-3-酮、1-庚烯-3-酮、己醛、(E)-2-壬烯醛、壬醛）和第 11~13 位完全相同。例外有两对相邻物质互换：(E)-2-辛烯醛与辛醛（第 7、8 位），(E)-2-癸烯醛与 (E,Z)-2,4-癸二烯醛（第 9、10 位）。工具算出 ROAV ≥ 1 的物质比课题组多 3 个：(E,E)-2,4-癸二烯醛和 2,3-辛二酮（课题组计算值都小于 1），以及 1-辛烯-3-醇（课题组的母乳结果中未列）。",
-          "The author group computes ROAV for each sample and then averages; the tool computes it from the mean contents, so the values differ (the tool fixes the largest at 100) and only the ranks are compared. The main compounds rank the same: the top 6 ((E,E)-2,4-nonadienal, 1-octen-3-one, 1-hepten-3-one, hexanal, (E)-2-nonenal, nonanal) and ranks 11 to 13 are identical. The exceptions are two swapped neighbouring pairs: (E)-2-octenal and octanal (ranks 7 and 8), and (E)-2-decenal and (E,Z)-2,4-decadienal (ranks 9 and 10). The tool finds 3 more compounds with ROAV ≥ 1 than the author group: (E,E)-2,4-decadienal and 2,3-octanedione (both below 1 in the group's values) and 1-octen-3-ol (not listed in the group's human milk results)."),
+        p("s9.r1", "论文值取自 Cui 等（2027）Table 2。论文逐个样品计算 ROAV 再求平均，工具用平均含量计算，所以数值不同（工具中最大值固定为 100），只比较排序。主要物质排序一致：前 6 位（(E,E)-2,4-壬二烯醛、1-辛烯-3-酮、1-庚烯-3-酮、己醛、(E)-2-壬烯醛、壬醛）和第 11~13 位完全相同。例外有两对相邻物质互换：(E)-2-辛烯醛与辛醛（第 7、8 位），(E)-2-癸烯醛与 (E,Z)-2,4-癸二烯醛（第 9、10 位）。工具算出 ROAV ≥ 1 的物质比论文多 3 个：(E,E)-2,4-癸二烯醛和 2,3-辛二酮（论文值都小于 1），以及 1-辛烯-3-醇（论文的母乳结果中未列）。",
+          "The paper values are from Table 2 of Cui et al. (2027). The paper computes ROAV for each sample and then averages; the tool computes it from the mean contents, so the values differ (the tool fixes the largest at 100) and only the ranks are compared. The main compounds rank the same: the top 6 ((E,E)-2,4-nonadienal, 1-octen-3-one, 1-hepten-3-one, hexanal, (E)-2-nonenal, nonanal) and ranks 11 to 13 are identical. The exceptions are two swapped neighbouring pairs: (E)-2-octenal and octanal (ranks 7 and 8), and (E)-2-decenal and (E,Z)-2,4-decadienal (ranks 9 and 10). The tool finds 3 more compounds with ROAV ≥ 1 than the paper: (E,E)-2,4-decadienal and 2,3-octanedione (both below 1 in the paper) and 1-octen-3-ol (not listed in the paper's human milk results)."),
         p("s9.i4", f"<b>酸类：</b>酸类占母乳挥发物的 {ACID['HM']}%，远高于 CMF 的 {ACID['CMF']}% 和 POF 的 {ACID['POF']}%。这一差别可能与母乳自带的脂肪酶及样品保存有关：母乳样品未经加热，经干冰运输、−80 °C 冻存，脂肪酶可水解甘油三酯、释放游离脂肪酸；配方奶粉经过热处理，酶已失活。",
           f"<b>Acids:</b> acids make up {ACID['HM']}% of the volatiles of human milk, far more than in CMF ({ACID['CMF']}%) and POF ({ACID['POF']}%). This may be related to the lipase of human milk and to sample storage: the human milk samples were not heated, only transported on dry ice and stored at −80 °C, and lipase can release free fatty acids from triglycerides; formula has been heat-treated, which inactivates the enzyme."),
         p("s9.i2", "<b>脂质来源（课题组数据）：</b>10 个 CMF 都含生牛乳；OPO（1,3-二油酸-2-棕榈酸甘油三酯）见于 6 个 CMF 和 5 个 POF；POF 的脂质来源中没有生牛乳或稀奶油，主要是 OPO 和植物油（大豆油、葵花籽油、椰子油、菜籽油、棕榈油等），其中 2 个另加 DHA。课题组指出，CMF 和 POF 因组成不同而香气不同。",
@@ -527,7 +529,7 @@ toc_items = [("background", "s0.h"), ("step1", "s1.h"), ("step2", "s2.h"), ("ste
              ("step6", "s6.h"), ("step7", "s7.h"), ("step8", "s8.h"), ("step9", "s9.h"), ("summary", "s10.h")]
 concl = "\n".join("        " + p(k, z, e, tag="li") for k, z, e in [
     ("case.c1", "与其他乳品相比，母乳的金属味、鱼腥味和油脂味更突出；它的关键风味物质以不饱和醛、酮为主。<a class=\"cs-see\" href=\"#step2\">见第 2 步</a>", "Compared with other milks, human milk has more pronounced metallic, fishy and fatty notes. Its key flavor compounds are mainly unsaturated aldehydes and ketones. <a class=\"cs-see\" href=\"#step2\">See step 2</a>"),
-    ("case.c3", "与母乳相比，婴儿配方奶粉中 1-辛烯-3-酮（蘑菇、金属味）的贡献较低，没有检出 (E)-2-壬烯醛（黄瓜、脂肪味），热加工产生的二甲基三硫（洋葱、大蒜味）贡献突出。<a class=\"cs-see\" href=\"#step9\">见第 9 步</a>", "Compared with human milk, infant formula has a lower contribution from 1-octen-3-one (mushroom, metallic), no detected (E)-2-nonenal (cucumber, fatty), and a prominent contribution from dimethyl trisulfide formed by heat processing (onion, garlic). <a class=\"cs-see\" href=\"#step9\">See step 9</a>"),
+    ("case.c3", "与母乳相比，婴儿配方奶粉中 1-辛烯-3-酮（蘑菇、金属味）的贡献较低，没有检出 (E)-2-壬烯醛（黄瓜、脂肪味），热加工产生的二甲基三硫（洋葱、大蒜味）排进前 10 位。<a class=\"cs-see\" href=\"#step9\">见第 9 步</a>", "Compared with human milk, infant formula has a lower contribution from 1-octen-3-one (mushroom, metallic), no detected (E)-2-nonenal (cucumber, fatty), and dimethyl trisulfide formed by heat processing (onion, garlic) among its top 10 contributors. <a class=\"cs-see\" href=\"#step9\">See step 9</a>"),
     ("case.c2", "婴儿配方奶粉不得加香，改良只能从前体、原料和工艺入手。<a class=\"cs-see\" href=\"#step5\">见第 5 步</a>和<a class=\"cs-see\" href=\"#step8\">第 8 步</a>", "Infant formula must not contain added flavorings, so it can only be improved through precursors, raw materials and processing. <a class=\"cs-see\" href=\"#step5\">See steps 5</a> and <a class=\"cs-see\" href=\"#step8\">8</a>")])
 toc = "\n".join(f'      <a href="#{i}" data-i18n="{k}">{zh[k]}</a>' for i, k in toc_items)
 
